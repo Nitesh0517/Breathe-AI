@@ -138,4 +138,77 @@ describe('BreatheWise AI API Endpoints & Security Validation', () => {
     expect(Array.isArray(res.body.recommendedActions)).toBe(true);
     expect(res.body.outdoorActivityGuidance.toLowerCase()).toContain('avoid');
   });
+
+  it('POST /api/assistant uses Gemini SDK with structured JSON when GEMINI_API_KEY is configured', async () => {
+    process.env.GEMINI_API_KEY = 'test_configured_gemini_key_12345';
+
+    const geminiPayload = {
+      situationSummary: 'Kolkata US AQI is 199 (Unhealthy) right now.',
+      pollutionAnalysis: 'PM2.5 is 110 µg/m³ and PM10 is 115 µg/m³.',
+      recommendedActions: [
+        { action: 'Move jogging indoors', reason: 'High PM2.5 increases inhalation exposure.' },
+      ],
+      indoorProtection: ['Keep street-facing windows closed and use kitchen exhaust.'],
+      outdoorActivityGuidance: 'Avoid strenuous outdoor jogging until US AQI improves.',
+      sustainableAlternatives: ['Choose metro or carpooling over solo driving.'],
+      environmentalImpactExplanation: 'Shared transit cuts urban NO2 and particulate emissions.',
+    };
+
+    const fetchSpy = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                role: 'model',
+                parts: [{ text: JSON.stringify(geminiPayload) }],
+              },
+              finishReason: 'STOP',
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+    global.fetch = fetchSpy;
+
+    const res = await request(app)
+      .post('/api/assistant')
+      .send({
+        question: 'Is it safe to go jogging today?',
+        location: 'Kolkata, West Bengal',
+        airQuality: {
+          current: {
+            time: '2026-11-28T02:00',
+            usAqi: 199,
+            pm25: 110,
+            pm10: 115,
+          },
+          hourly: [
+            {
+              time: '2026-11-28T03:00',
+              usAqi: 190,
+              pm25: 102,
+              pm10: 110,
+            },
+          ],
+        },
+        userProfile: {
+          ageGroup: 'adult',
+          lifestyle: 'working_professional',
+          activities: ['outdoor_exercise'],
+          preferredTravel: 'public_transport',
+        },
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.source).toBe('gemini');
+    expect(res.body.modelUsed).toBe('gemini-2.5-flash');
+    expect(res.body.situationSummary).toContain('199');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [calledUrl, calledInit] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    expect(calledUrl).toContain('generateContent');
+    expect(String(calledInit.body)).toContain('Kolkata, West Bengal');
+    expect(String(calledInit.body)).toContain('199');
+  });
 });

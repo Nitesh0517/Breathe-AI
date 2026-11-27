@@ -142,16 +142,24 @@ export async function generateAssistantAdvice(
 
     const prompt = `Context JSON:\n${JSON.stringify(contextBlock, null, 2)}\n\nUser Question: "${cleanQuestion}"`;
 
-    const response = await ai.models.generateContent({
-      model: modelName,
-      contents: prompt,
-      config: {
-        systemInstruction,
-        responseMimeType: 'application/json',
-        responseSchema: ASSISTANT_RESPONSE_SCHEMA,
-        temperature: 0.35,
-      },
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: modelName,
+        contents: prompt,
+        config: {
+          abortSignal: controller.signal,
+          systemInstruction,
+          responseMimeType: 'application/json',
+          responseSchema: ASSISTANT_RESPONSE_SCHEMA,
+          temperature: 0.35,
+        },
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     const rawText = response.text?.trim();
     if (!rawText) {
@@ -184,14 +192,16 @@ export async function generateAssistantAdvice(
       generatedAt: new Date().toISOString(),
     };
   } catch (err) {
-    const reason =
-      err instanceof Error ? err.message : 'Gemini service unavailable';
+    const safeReason =
+      err instanceof Error && err.name === 'AbortError'
+        ? 'Gemini API request timed out'
+        : 'Gemini API request failed';
     return buildRuleBasedAssistantResponse({
       question: cleanQuestion,
       location: cleanLocation,
       airQuality: payload.airQuality,
       userProfile: profile,
-      fallbackReason: `Gemini API unavailable (${reason}); switched to rule-based decision engine.`,
+      fallbackReason: `${safeReason}; switched to transparent rule-based decision engine.`,
     });
   }
 }
