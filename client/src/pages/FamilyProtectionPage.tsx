@@ -13,6 +13,10 @@ export function FamilyProtectionPage() {
     {
       title: 'Children',
       icon: Baby,
+      cardTint:
+        'border-sky-200/80 bg-gradient-to-br from-sky-50/75 via-white to-emerald-50/35 dark:border-sky-900/60 dark:from-sky-950/30 dark:via-card dark:to-emerald-950/20',
+      iconTint: 'bg-gradient-to-br from-sky-500 to-cyan-500 text-white',
+      sectionTitleColor: 'text-sky-700 dark:text-sky-300',
       badge: isElevated ? 'Limit Outdoor Play' : 'Normal Play With Checks',
       badgeVariant: (isElevated ? 'warning' : 'success') as 'warning' | 'success',
       outdoor: isSevere
@@ -30,6 +34,10 @@ export function FamilyProtectionPage() {
     {
       title: 'Adults',
       icon: User,
+      cardTint:
+        'border-emerald-200/80 bg-gradient-to-br from-emerald-50/75 via-white to-teal-50/35 dark:border-emerald-900/60 dark:from-emerald-950/30 dark:via-card dark:to-teal-950/20',
+      iconTint: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white',
+      sectionTitleColor: 'text-emerald-700 dark:text-emerald-300',
       badge: isSevere ? 'Shift Workouts Indoors' : 'Smart Commute Focus',
       badgeVariant: (isSevere ? 'danger' : 'default') as 'danger' | 'default',
       outdoor: isSevere
@@ -45,6 +53,10 @@ export function FamilyProtectionPage() {
     {
       title: 'Senior Citizens',
       icon: Users,
+      cardTint:
+        'border-purple-200/80 bg-gradient-to-br from-purple-50/75 via-white to-orange-50/35 dark:border-purple-900/60 dark:from-purple-950/30 dark:via-card dark:to-orange-950/20',
+      iconTint: 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white',
+      sectionTitleColor: 'text-purple-700 dark:text-purple-300',
       badge: isElevated ? 'Prioritize Indoor Air' : 'Gentle Outdoor Timing',
       badgeVariant: (isElevated ? 'warning' : 'success') as 'warning' | 'success',
       outdoor: isElevated
@@ -62,8 +74,10 @@ export function FamilyProtectionPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Badge>Household Readiness</Badge>
-        <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+        <Badge className="border-orange-200 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950/60 dark:text-orange-300">
+          Household Readiness
+        </Badge>
+        <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
           Family Protection Mode
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -75,9 +89,9 @@ export function FamilyProtectionPage() {
       {/* Prominent Educational Disclaimer */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+        className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50/80 via-orange-50/50 to-white p-4 text-xs leading-relaxed text-amber-950 dark:border-amber-800 dark:from-amber-950/40 dark:via-orange-950/25 dark:to-card dark:text-amber-200"
       >
-        <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
         <p>
           <strong>Educational Disclaimer:</strong> BreatheWise AI provides general
           environmental and lifestyle education based on US AQI standards. It does{' '}
@@ -91,22 +105,26 @@ export function FamilyProtectionPage() {
         {groups.map((grp) => {
           const Icon = grp.icon;
           return (
-            <Card key={grp.title} className="flex flex-col">
+            <Card key={grp.title} className={`flex flex-col ${grp.cardTint}`}>
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <div
+                      className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-xs ${grp.iconTint}`}
+                    >
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <CardTitle className="text-lg">{grp.title}</CardTitle>
+                    <CardTitle className="text-lg font-bold">{grp.title}</CardTitle>
                   </div>
                   <Badge variant={grp.badgeVariant}>{grp.badge}</Badge>
                 </div>
                 <CardDescription>Daily protection checklist</CardDescription>
               </CardHeader>
               <CardContent className="flex-1 space-y-4 text-sm">
-                <div>
-                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                <div className="rounded-xl border bg-card/75 p-3">
+                  <p
+                    className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${grp.sectionTitleColor}`}
+                  >
                     <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Outdoor Precautions</span>
                   </p>
@@ -115,8 +133,10 @@ export function FamilyProtectionPage() {
                   </p>
                 </div>
 
-                <div>
-                  <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                <div className="rounded-xl border bg-card/75 p-3">
+                  <p
+                    className={`flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${grp.sectionTitleColor}`}
+                  >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Indoor Protection</span>
                   </p>
@@ -125,8 +145,8 @@ export function FamilyProtectionPage() {
                   </p>
                 </div>
 
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                <div className="rounded-xl border bg-card/75 p-3">
+                  <p className={`text-xs font-bold uppercase tracking-wider ${grp.sectionTitleColor}`}>
                     Daily Planning
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -134,8 +154,8 @@ export function FamilyProtectionPage() {
                   </p>
                 </div>
 
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                <div className="rounded-xl border bg-card/75 p-3">
+                  <p className={`text-xs font-bold uppercase tracking-wider ${grp.sectionTitleColor}`}>
                     Pollution Awareness
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

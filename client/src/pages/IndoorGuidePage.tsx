@@ -15,6 +15,9 @@ import { Badge } from '@/components/ui/badge';
 const INDOOR_TOPICS = [
   {
     icon: Fan,
+    cardTint:
+      'border-sky-200/80 bg-gradient-to-br from-sky-50/70 to-white dark:border-sky-900/60 dark:from-sky-950/30 dark:to-card',
+    iconTint: 'bg-gradient-to-br from-sky-500 to-cyan-600 text-white',
     title: 'HEPA Air Purifiers',
     points: [
       'Choose a true HEPA (H13 or H14) purifier matched to your room Clean Air Delivery Rate (CADR), rather than ionizers that can emit trace ozone.',
@@ -24,6 +27,9 @@ const INDOOR_TOPICS = [
   },
   {
     icon: Flame,
+    cardTint:
+      'border-orange-200/80 bg-gradient-to-br from-orange-50/70 to-white dark:border-orange-900/60 dark:from-orange-950/30 dark:to-card',
+    iconTint: 'bg-gradient-to-br from-orange-500 to-amber-500 text-white',
     title: 'Avoiding Indoor Smoke',
     points: [
       'Avoid burning incense sticks, scented candles, mosquito coils, or tobacco indoors—these generate sharp indoor PM2.5 spikes.',
@@ -33,6 +39,9 @@ const INDOOR_TOPICS = [
   },
   {
     icon: Sparkles,
+    cardTint:
+      'border-purple-200/80 bg-gradient-to-br from-purple-50/70 to-white dark:border-purple-900/60 dark:from-purple-950/30 dark:to-card',
+    iconTint: 'bg-gradient-to-br from-purple-500 to-indigo-600 text-white',
     title: 'Dust Reduction & Cleaning',
     points: [
       'Use damp mopping and microfiber cloths instead of dry brooms or feather dusters, which kick fine particles back into breathing height.',
@@ -42,6 +51,9 @@ const INDOOR_TOPICS = [
   },
   {
     icon: ChefHat,
+    cardTint:
+      'border-emerald-200/80 bg-gradient-to-br from-emerald-50/70 to-white dark:border-emerald-900/60 dark:from-emerald-950/30 dark:to-card',
+    iconTint: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white',
     title: 'Kitchen Ventilation',
     points: [
       'Always switch on an externally vented range hood or kitchen exhaust fan before frying, roasting, or using gas burners.',
@@ -58,8 +70,10 @@ export function IndoorGuidePage() {
   return (
     <div className="space-y-6">
       <div>
-        <Badge>Evidence-Based Indoor Protection</Badge>
-        <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+        <Badge className="border-cyan-200 bg-cyan-50 text-cyan-800 dark:border-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300">
+          Evidence-Based Indoor Protection
+        </Badge>
+        <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
           Indoor Air Quality Guide
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -72,14 +86,16 @@ export function IndoorGuidePage() {
       <Card
         className={
           shouldOpen
-            ? 'border-emerald-300 bg-emerald-50/40 dark:border-emerald-800 dark:bg-emerald-950/20'
-            : 'border-amber-300 bg-amber-50/40 dark:border-amber-800 dark:bg-amber-950/20'
+            ? 'border-emerald-300 bg-gradient-to-r from-emerald-50/80 via-sky-50/60 to-white dark:border-emerald-800 dark:from-emerald-950/40 dark:via-sky-950/25 dark:to-card'
+            : 'border-amber-300 bg-gradient-to-r from-amber-50/80 via-orange-50/60 to-white dark:border-amber-800 dark:from-amber-950/35 dark:via-orange-950/25 dark:to-card'
         }
       >
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Wind className="h-4 w-4 text-primary" aria-hidden="true" />
+            <CardTitle className="flex items-center gap-2 text-base font-bold">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-sky-500 text-white">
+                <Wind className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Ventilation Guidance for {selectedLocation.name}</span>
             </CardTitle>
             <Badge variant={shouldOpen ? 'success' : 'warning'}>
@@ -88,7 +104,7 @@ export function IndoorGuidePage() {
           </div>
         </CardHeader>
         <CardContent>
-          <p className="text-sm font-semibold">{decision?.ventilationGuidance.headline}</p>
+          <p className="text-sm font-bold">{decision?.ventilationGuidance.headline}</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {decision?.ventilationGuidance.detail}
           </p>
@@ -100,20 +116,22 @@ export function IndoorGuidePage() {
         {INDOOR_TOPICS.map((topic) => {
           const Icon = topic.icon;
           return (
-            <Card key={topic.title}>
+            <Card key={topic.title} className={topic.cardTint}>
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2.5 text-base">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                <CardTitle className="flex items-center gap-3 text-base font-bold">
+                  <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl shadow-xs ${topic.iconTint}`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <span>{topic.title}</span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-2.5 text-sm text-muted-foreground">
+                <ul className="space-y-2.5 text-sm text-foreground/85">
                   {topic.points.map((pt, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -125,18 +143,18 @@ export function IndoorGuidePage() {
       </div>
 
       {/* Indoor Plants Myth vs Evidence */}
-      <Card className="border-amber-300 dark:border-amber-800">
+      <Card className="border-amber-300 bg-gradient-to-br from-amber-50/60 via-white to-emerald-50/50 dark:border-amber-800 dark:from-amber-950/25 dark:via-card dark:to-emerald-950/20">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Flower2 className="h-5 w-5 text-warning" aria-hidden="true" />
+            <CardTitle className="flex items-center gap-2 text-base font-bold">
+              <Flower2 className="h-5 w-5 text-amber-500" aria-hidden="true" />
               <span>Indoor Plants: Myths vs. Scientific Evidence</span>
             </CardTitle>
             <Badge variant="warning">Myth Busting</Badge>
           </div>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border bg-background p-4">
+          <div className="rounded-xl border border-red-200/80 bg-red-50/50 p-4 dark:border-red-900/60 dark:bg-red-950/25">
             <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-danger">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Common Myth</span>
@@ -147,12 +165,12 @@ export function IndoorGuidePage() {
             </p>
           </div>
 
-          <div className="rounded-xl border bg-background p-4">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+          <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/25">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Scientific Evidence</span>
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-2 text-sm leading-relaxed text-foreground/90">
               Controlled building-science studies show ordinary houseplants remove pollutants
               far too slowly to protect indoor air during urban pollution events. Keep plants
               for greenery and well-being, but rely on <strong>source control</strong>,{' '}

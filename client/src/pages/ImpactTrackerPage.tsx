@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Activity,
   Award,
@@ -44,11 +45,11 @@ export function ImpactTrackerPage() {
     const activeChoices = impactLogs.filter((l) => l.type === 'active_travel').length;
 
     const totalAvoidedKg = impactLogs.reduce(
-      (sum, item) => sum + (typeof item.estimatedCo2AvoidedKg === 'number' ? item.estimatedCo2AvoidedKg : 0),
+      (sum, item) =>
+        sum + (typeof item.estimatedCo2AvoidedKg === 'number' ? item.estimatedCo2AvoidedKg : 0),
       0,
     );
 
-    // Transparent environmental awareness score out of 100
     const profilePoints = userProfile.onboardingCompleted ? 20 : 10;
     const routinePoints = Math.min(30, completedPlanIds.length * 10);
     const transitPoints = Math.min(30, (publicTransportChoices + carpoolChoices + activeChoices) * 6);
@@ -87,7 +88,6 @@ export function ImpactTrackerPage() {
       return;
     }
 
-    // Transparent difference vs solo private car (0.17 kg/km)
     const factor = mode === 'public_transport' ? 0.055 : 0.085;
     const avoided = Number(((0.17 - factor) * km).toFixed(2));
     addImpactLog({
@@ -110,8 +110,10 @@ export function ImpactTrackerPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <Badge>Transparent Habit Tracking</Badge>
-          <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+          <Badge className="border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+            Transparent Habit Tracking
+          </Badge>
+          <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
             Environmental Impact Tracker
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -122,7 +124,7 @@ export function ImpactTrackerPage() {
 
         {impactLogs.length > 0 && (
           <Button variant="outline" size="sm" onClick={clearImpactLogs}>
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <Trash2 className="h-4 w-4 text-rose-500" aria-hidden="true" />
             Reset Log
           </Button>
         )}
@@ -131,9 +133,9 @@ export function ImpactTrackerPage() {
       {/* Transparency Disclaimer */}
       <div
         role="note"
-        className="flex items-start gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4 text-xs leading-relaxed text-foreground"
+        className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50/80 via-emerald-50/50 to-white p-4 text-xs leading-relaxed text-foreground dark:border-sky-900/60 dark:from-sky-950/35 dark:via-emerald-950/25 dark:to-card"
       >
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
         <p>
           <strong>Methodology &amp; Disclaimer:</strong> User-logged actions represent
           self-reported choices and illustrative estimates—not verified real-world emissions
@@ -145,68 +147,76 @@ export function ImpactTrackerPage() {
 
       {/* Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
+        <Card className="border-emerald-200/80 bg-gradient-to-br from-emerald-50/75 to-white dark:border-emerald-900/60 dark:from-emerald-950/30 dark:to-card">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center justify-between text-xs font-medium text-emerald-800 dark:text-emerald-300">
               <span>Habits Completed</span>
-              <CheckCircle2 className="h-4 w-4 text-accent" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">{stats.habitsCompleted}</p>
+            <p className="mt-2 font-display text-2xl font-extrabold">{stats.habitsCompleted}</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-sky-200/80 bg-gradient-to-br from-sky-50/75 to-white dark:border-sky-900/60 dark:from-sky-950/30 dark:to-card">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center justify-between text-xs font-medium text-sky-800 dark:text-sky-300">
               <span>Public Transport</span>
-              <Bus className="h-4 w-4 text-primary" />
+              <Bus className="h-4 w-4 text-sky-600" />
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">
+            <p className="mt-2 font-display text-2xl font-extrabold">
               {stats.publicTransportChoices}
             </p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-purple-200/80 bg-gradient-to-br from-purple-50/75 to-white dark:border-purple-900/60 dark:from-purple-950/30 dark:to-card">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center justify-between text-xs font-medium text-purple-800 dark:text-purple-300">
               <span>Carpool Choices</span>
-              <Users className="h-4 w-4 text-primary" />
+              <Users className="h-4 w-4 text-purple-600" />
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">{stats.carpoolChoices}</p>
+            <p className="mt-2 font-display text-2xl font-extrabold">{stats.carpoolChoices}</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="border-amber-200/80 bg-gradient-to-br from-amber-50/75 to-white dark:border-amber-900/60 dark:from-amber-950/30 dark:to-card">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center justify-between text-xs font-medium text-amber-800 dark:text-amber-300">
               <span>Est. CO₂e Avoided</span>
-              <Leaf className="h-4 w-4 text-accent" />
+              <Leaf className="h-4 w-4 text-amber-600" />
             </div>
-            <p className="mt-2 font-display text-2xl font-bold">
+            <p className="mt-2 font-display text-2xl font-extrabold">
               {stats.totalAvoidedKg > 0 ? `~${stats.totalAvoidedKg} kg` : '0 kg'}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="border-primary/40 bg-primary/5">
+        <Card className="border-emerald-300 bg-gradient-to-br from-emerald-500/15 via-sky-500/15 to-purple-500/15">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between text-xs text-primary">
-              <span className="font-semibold">Awareness Score</span>
-              <Award className="h-4 w-4" />
+            <div className="flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
+              <span className="font-bold">Awareness Score</span>
+              <Award className="h-4 w-4 text-purple-600 dark:text-purple-400" />
             </div>
-            <p className="mt-2 font-display text-2xl font-bold text-primary">
+            <p className="mt-2 font-display text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
               {stats.awarenessScore}/100
             </p>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background/80">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${stats.awarenessScore}%` }}
+                transition={{ duration: 0.45 }}
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-purple-500"
+              />
+            </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Quick Action Logger + Weekly Chart */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-5">
+        <Card className="border-emerald-200/80 lg:col-span-5 dark:border-emerald-900/50">
           <CardHeader>
-            <CardTitle className="text-base">Log a Clean-Air Choice</CardTitle>
+            <CardTitle className="text-base font-bold">Log a Clean-Air Choice</CardTitle>
             <CardDescription>
               Record a transit or carpool trip with its distance (km) to update your estimate.
             </CardDescription>
@@ -229,16 +239,24 @@ export function ImpactTrackerPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <Button onClick={() => quickLogTransit('public_transport')}>
+              <Button
+                onClick={() => quickLogTransit('public_transport')}
+                className="bg-gradient-to-r from-emerald-600 to-sky-500 text-white hover:opacity-95"
+              >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Log Public Transport Trip
               </Button>
-              <Button variant="outline" onClick={() => quickLogTransit('carpool')}>
-                <Plus className="h-4 w-4" aria-hidden="true" />
+              <Button
+                variant="outline"
+                className="border-purple-200 hover:bg-purple-50 dark:border-purple-800 dark:hover:bg-purple-950/40"
+                onClick={() => quickLogTransit('carpool')}
+              >
+                <Plus className="h-4 w-4 text-purple-600" aria-hidden="true" />
                 Log Carpooling Trip
               </Button>
               <Button
                 variant="ghost"
+                className="hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                 onClick={() => {
                   addImpactLog({
                     type: 'habit',
@@ -248,17 +266,19 @@ export function ImpactTrackerPage() {
                   pushToast({ title: 'Clean-air habit logged', variant: 'success' });
                 }}
               >
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                 Log Daily Clean-Air Habit
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-7">
+        <Card className="border-sky-200/80 lg:col-span-7 dark:border-sky-900/50">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Activity className="h-4 w-4 text-primary" aria-hidden="true" />
+            <CardTitle className="flex items-center gap-2 text-base font-bold">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/80 dark:text-sky-300">
+                <Activity className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Weekly Progress (Actions Logged by Day)</span>
             </CardTitle>
             <CardDescription>
@@ -276,19 +296,30 @@ export function ImpactTrackerPage() {
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weeklyChartData}>
-                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.25} />
+                  <defs>
+                    <linearGradient id="impactBarFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#059669" />
+                      <stop offset="100%" stopColor="#0EA5E9" />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.22} />
                   <XAxis dataKey="day" tick={{ fontSize: 12 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                   <Tooltip
                     contentStyle={{
-                      borderRadius: '12px',
+                      borderRadius: '14px',
                       border: '1px solid hsl(var(--border))',
                       backgroundColor: 'hsl(var(--card))',
                       color: 'hsl(var(--foreground))',
                       fontSize: '12px',
                     }}
                   />
-                  <Bar dataKey="actions" name="Actions Logged" fill="#0F766E" radius={[6, 6, 0, 0]} />
+                  <Bar
+                    dataKey="actions"
+                    name="Actions Logged"
+                    fill="url(#impactBarFill)"
+                    radius={[8, 8, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -299,7 +330,7 @@ export function ImpactTrackerPage() {
       {/* Activity Feed */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Recent Logged Actions</CardTitle>
+          <CardTitle className="text-base font-bold">Recent Logged Actions</CardTitle>
         </CardHeader>
         <CardContent>
           {impactLogs.length === 0 ? (

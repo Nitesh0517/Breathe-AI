@@ -14,10 +14,25 @@ import type {
   TravelMethod,
 } from '@/types';
 
-const AGE_GROUPS: Array<{ value: AgeGroup; label: string; note: string }> = [
-  { value: 'child', label: 'Child', note: 'Extra sensitivity to elevated PM2.5 & play timing' },
-  { value: 'adult', label: 'Adult', note: 'Balanced commute, exercise & household planning' },
-  { value: 'senior', label: 'Senior', note: 'Conservative outdoor thresholds & indoor filtration' },
+const AGE_GROUPS: Array<{ value: AgeGroup; label: string; note: string; accent: string }> = [
+  {
+    value: 'child',
+    label: 'Child',
+    note: 'Extra sensitivity to elevated PM2.5 & play timing',
+    accent: 'border-sky-400 bg-sky-50/80 ring-1 ring-sky-400 dark:bg-sky-950/40',
+  },
+  {
+    value: 'adult',
+    label: 'Adult',
+    note: 'Balanced commute, exercise & household planning',
+    accent: 'border-emerald-400 bg-emerald-50/80 ring-1 ring-emerald-400 dark:bg-emerald-950/40',
+  },
+  {
+    value: 'senior',
+    label: 'Senior',
+    note: 'Conservative outdoor thresholds & indoor filtration',
+    accent: 'border-purple-400 bg-purple-50/80 ring-1 ring-purple-400 dark:bg-purple-950/40',
+  },
 ];
 
 const LIFESTYLES: Array<{ value: Lifestyle; label: string }> = [
@@ -98,8 +113,10 @@ export function OnboardingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Badge>Quick Setup</Badge>
-        <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
+        <Badge className="border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+          Quick Setup
+        </Badge>
+        <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">
           Personalize Your Air Quality Guidance
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -108,8 +125,8 @@ export function OnboardingPage() {
         </p>
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4 text-xs text-foreground">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/75 via-sky-50/50 to-white p-4 text-xs text-foreground dark:border-emerald-900/60 dark:from-emerald-950/35 dark:via-sky-950/25 dark:to-card">
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
         <p>
           <strong>Privacy First:</strong> BreatheWise AI never asks for medical history,
           diagnoses, or sensitive personal data. We never detect your exact GPS location without
@@ -119,16 +136,18 @@ export function OnboardingPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* 1. Location */}
-        <Card>
+        <Card className="border-sky-200/80 dark:border-sky-900/50">
           <CardHeader>
-            <CardTitle className="text-base">1. Selected City</CardTitle>
+            <CardTitle className="text-base font-bold">1. Selected City</CardTitle>
             <CardDescription>
               Default demonstration city is Kolkata, West Bengal. Search any city worldwide.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <MapPin className="h-5 w-5 text-primary" aria-hidden="true" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/80 dark:text-sky-300">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </span>
               <div>
                 <p className="text-sm font-semibold">{selectedLocation.displayName}</p>
                 <p className="text-xs text-muted-foreground">
@@ -138,16 +157,16 @@ export function OnboardingPage() {
               </div>
             </div>
             <Button type="button" variant="outline" onClick={() => setCityModalOpen(true)}>
-              <Search className="h-4 w-4" aria-hidden="true" />
+              <Search className="h-4 w-4 text-sky-600" aria-hidden="true" />
               Change City
             </Button>
           </CardContent>
         </Card>
 
         {/* 2. Age Group */}
-        <Card>
+        <Card className="border-purple-200/80 dark:border-purple-900/50">
           <CardHeader>
-            <CardTitle className="text-base">2. Primary Age Group</CardTitle>
+            <CardTitle className="text-base font-bold">2. Primary Age Group</CardTitle>
             <CardDescription>Helps calibrate outdoor exertion sensitivity.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-3">
@@ -160,13 +179,11 @@ export function OnboardingPage() {
                   onClick={() => setAgeGroup(item.value)}
                   aria-pressed={selected}
                   className={`rounded-xl border p-4 text-left transition ${
-                    selected
-                      ? 'border-primary bg-primary/10 ring-1 ring-primary'
-                      : 'bg-background hover:bg-muted/60'
+                    selected ? item.accent : 'bg-background hover:bg-muted/60'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold">{item.label}</span>
+                    <span className="text-sm font-bold">{item.label}</span>
                     {selected && <Check className="h-4 w-4 text-primary" />}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{item.note}</p>
@@ -177,9 +194,9 @@ export function OnboardingPage() {
         </Card>
 
         {/* 3. Lifestyle */}
-        <Card>
+        <Card className="border-emerald-200/80 dark:border-emerald-900/50">
           <CardHeader>
-            <CardTitle className="text-base">3. Daily Lifestyle</CardTitle>
+            <CardTitle className="text-base font-bold">3. Daily Lifestyle</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {LIFESTYLES.map((item) => {
@@ -192,12 +209,12 @@ export function OnboardingPage() {
                   aria-pressed={selected}
                   className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition ${
                     selected
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
+                      ? 'border-emerald-400 bg-emerald-50/80 text-emerald-900 ring-1 ring-emerald-400 dark:bg-emerald-950/50 dark:text-emerald-200'
                       : 'bg-background hover:bg-muted/60'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {selected && <Check className="h-4 w-4" />}
+                  {selected && <Check className="h-4 w-4 text-emerald-600" />}
                 </button>
               );
             })}
@@ -205,9 +222,9 @@ export function OnboardingPage() {
         </Card>
 
         {/* 4. Main Activities */}
-        <Card>
+        <Card className="border-sky-200/80 dark:border-sky-900/50">
           <CardHeader>
-            <CardTitle className="text-base">4. Main Daily Activities</CardTitle>
+            <CardTitle className="text-base font-bold">4. Main Daily Activities</CardTitle>
             <CardDescription>Select all that apply.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2.5">
@@ -220,9 +237,9 @@ export function OnboardingPage() {
                   onClick={() => toggleActivity(item.value)}
                   aria-pressed={selected}
                   aria-label={`Activity: ${item.label}`}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     selected
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-transparent bg-gradient-to-r from-emerald-600 to-sky-500 text-white shadow-xs'
                       : 'bg-background text-foreground hover:bg-muted'
                   }`}
                 >
@@ -235,9 +252,9 @@ export function OnboardingPage() {
         </Card>
 
         {/* 5. Main Concerns */}
-        <Card>
+        <Card className="border-orange-200/80 dark:border-orange-900/50">
           <CardHeader>
-            <CardTitle className="text-base">5. Top Priorities</CardTitle>
+            <CardTitle className="text-base font-bold">5. Top Priorities</CardTitle>
             <CardDescription>Select all that matter to your household.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2.5">
@@ -249,9 +266,9 @@ export function OnboardingPage() {
                   type="button"
                   onClick={() => toggleConcern(item.value)}
                   aria-pressed={selected}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     selected
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-transparent bg-gradient-to-r from-purple-600 to-sky-500 text-white shadow-xs'
                       : 'bg-background text-foreground hover:bg-muted'
                   }`}
                 >
@@ -264,9 +281,9 @@ export function OnboardingPage() {
         </Card>
 
         {/* 6. Preferred Travel */}
-        <Card>
+        <Card className="border-teal-200/80 dark:border-teal-900/50">
           <CardHeader>
-            <CardTitle className="text-base">6. Preferred Travel Method</CardTitle>
+            <CardTitle className="text-base font-bold">6. Preferred Travel Method</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TRAVEL_METHODS.map((item) => {
@@ -280,12 +297,12 @@ export function OnboardingPage() {
                   aria-label={`Preferred travel: ${item.label}`}
                   className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition ${
                     selected
-                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
+                      ? 'border-sky-400 bg-sky-50/80 text-sky-900 ring-1 ring-sky-400 dark:bg-sky-950/50 dark:text-sky-200'
                       : 'bg-background hover:bg-muted/60'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {selected && <Check className="h-4 w-4" />}
+                  {selected && <Check className="h-4 w-4 text-sky-600" />}
                 </button>
               );
             })}
@@ -296,7 +313,11 @@ export function OnboardingPage() {
           <Button type="button" variant="outline" onClick={() => navigate('/dashboard')}>
             Cancel
           </Button>
-          <Button type="submit" size="lg">
+          <Button
+            type="submit"
+            size="lg"
+            className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-500 text-white shadow-md hover:opacity-95"
+          >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Save Preferences &amp; Open Dashboard
           </Button>

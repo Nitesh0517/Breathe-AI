@@ -6,7 +6,9 @@ export interface AqiVisualMeta {
   badgeClass: string;
   textClass: string;
   ringColor: string;
+  ringEndColor: string;
   barColor: string;
+  heroGradientClass: string;
   description: string;
 }
 
@@ -15,10 +17,14 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'unavailable',
       label: 'Unavailable',
-      badgeClass: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+      badgeClass:
+        'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
       textClass: 'text-slate-600 dark:text-slate-400',
       ringColor: '#64748B',
+      ringEndColor: '#94A3B8',
       barColor: '#64748B',
+      heroGradientClass:
+        'from-slate-50 via-sky-50/70 to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 border-slate-200 dark:border-slate-800',
       description: 'Live US AQI reading is currently unavailable.',
     };
   }
@@ -27,10 +33,14 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'good',
       label: 'Good (US AQI 0–50)',
-      badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+      badgeClass:
+        'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700',
       textClass: 'text-emerald-700 dark:text-emerald-400',
-      ringColor: '#10B981',
-      barColor: '#10B981',
+      ringColor: '#059669',
+      ringEndColor: '#0EA5E9',
+      barColor: '#059669',
+      heroGradientClass:
+        'from-emerald-50 via-sky-50/70 to-white dark:from-emerald-950/50 dark:via-sky-950/30 dark:to-slate-900 border-emerald-200/80 dark:border-emerald-800/70',
       description: 'Clean air for outdoor exercise and natural ventilation.',
     };
   }
@@ -39,10 +49,14 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'moderate',
       label: 'Moderate (US AQI 51–100)',
-      badgeClass: 'bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800',
-      textClass: 'text-teal-700 dark:text-teal-400',
-      ringColor: '#0F766E',
-      barColor: '#0F766E',
+      badgeClass:
+        'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700',
+      textClass: 'text-amber-700 dark:text-amber-400',
+      ringColor: '#0EA5E9',
+      ringEndColor: '#F59E0B',
+      barColor: '#F59E0B',
+      heroGradientClass:
+        'from-sky-50 via-amber-50/55 to-white dark:from-sky-950/40 dark:via-amber-950/25 dark:to-slate-900 border-sky-200/80 dark:border-sky-800/70',
       description: 'Acceptable air quality; sensitive groups should monitor prolonged exertion.',
     };
   }
@@ -51,10 +65,14 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'sensitive',
       label: 'Sensitive Groups (US AQI 101–150)',
-      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
-      textClass: 'text-amber-700 dark:text-amber-400',
+      badgeClass:
+        'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-950/70 dark:text-orange-300 dark:border-orange-700',
+      textClass: 'text-orange-600 dark:text-orange-400',
       ringColor: '#F59E0B',
-      barColor: '#F59E0B',
+      ringEndColor: '#F97316',
+      barColor: '#F97316',
+      heroGradientClass:
+        'from-amber-50 via-orange-50/70 to-white dark:from-amber-950/40 dark:via-orange-950/30 dark:to-slate-900 border-orange-200/80 dark:border-orange-800/70',
       description: 'Limit prolonged outdoor exertion for children, seniors, and sensitive groups.',
     };
   }
@@ -63,10 +81,14 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'unhealthy',
       label: 'Unhealthy (US AQI 151–200)',
-      badgeClass: 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800',
+      badgeClass:
+        'bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-300 dark:border-red-700',
       textClass: 'text-red-600 dark:text-red-400',
-      ringColor: '#EF4444',
+      ringColor: '#F97316',
+      ringEndColor: '#EF4444',
       barColor: '#EF4444',
+      heroGradientClass:
+        'from-orange-50 via-red-50/70 to-white dark:from-orange-950/35 dark:via-red-950/35 dark:to-slate-900 border-red-200/80 dark:border-red-800/70',
       description: 'Shift vigorous outdoor workouts indoors and keep windows closed.',
     };
   }
@@ -75,10 +97,14 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'very_unhealthy',
       label: 'Very Unhealthy (US AQI 201–300)',
-      badgeClass: 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/70 dark:text-rose-200 dark:border-rose-800',
-      textClass: 'text-rose-700 dark:text-rose-400',
-      ringColor: '#DC2626',
-      barColor: '#DC2626',
+      badgeClass:
+        'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-700',
+      textClass: 'text-purple-700 dark:text-purple-400',
+      ringColor: '#EF4444',
+      ringEndColor: '#8B5CF6',
+      barColor: '#8B5CF6',
+      heroGradientClass:
+        'from-red-50 via-purple-50/70 to-white dark:from-red-950/40 dark:via-purple-950/35 dark:to-slate-900 border-purple-200/80 dark:border-purple-800/70',
       description: 'High smog alert: stay indoors when practical and filter indoor air.',
     };
   }
@@ -86,10 +112,13 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
   return {
     key: 'hazardous',
     label: 'Hazardous (US AQI 301+)',
-    badgeClass: 'bg-red-950 text-red-100 border-red-800',
-    textClass: 'text-red-800 dark:text-red-300',
+    badgeClass: 'bg-rose-950 text-rose-100 border-rose-800',
+    textClass: 'text-rose-800 dark:text-rose-300',
     ringColor: '#991B1B',
+    ringEndColor: '#7C3AED',
     barColor: '#991B1B',
+    heroGradientClass:
+      'from-rose-100 via-purple-50 to-white dark:from-rose-950/50 dark:via-purple-950/40 dark:to-slate-900 border-rose-300 dark:border-rose-800',
     description: 'Severe pollution event: minimize all outdoor exposure.',
   };
 }

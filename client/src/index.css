@@ -4,40 +4,40 @@
 
 @layer base {
   :root {
-    --background: 204 45% 98%; /* #F7FAFC */
+    --background: 204 100% 97%; /* #F0F9FF */
     --foreground: 209 61% 16%; /* #102A43 */
     --card: 0 0% 100%; /* #FFFFFF */
     --card-foreground: 209 61% 16%;
-    --primary: 175 77% 26%; /* #0F766E */
+    --primary: 161 94% 30%; /* #059669 Emerald */
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 209 61% 16%;
-    --muted: 210 36% 95%;
-    --muted-foreground: 215 16% 47%; /* #64748B */
-    --accent: 160 84% 39%; /* #10B981 */
+    --secondary: 201 94% 94%;
+    --secondary-foreground: 164 86% 16%; /* #064E3B Deep Forest */
+    --muted: 204 56% 94%;
+    --muted-foreground: 215 19% 43%;
+    --accent: 199 89% 48%; /* #0EA5E9 Sky Blue */
     --accent-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 175 77% 26%;
-    --radius: 0.875rem;
+    --border: 204 42% 88%;
+    --input: 204 42% 88%;
+    --ring: 161 94% 30%;
+    --radius: 1rem;
   }
 
   .dark {
-    --background: 213 38% 8%;
-    --foreground: 210 40% 96%;
-    --card: 214 32% 12%;
-    --card-foreground: 210 40% 96%;
-    --primary: 168 72% 40%;
-    --primary-foreground: 213 38% 8%;
-    --secondary: 215 28% 17%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 215 28% 17%;
+    --background: 216 42% 7%;
+    --foreground: 204 45% 96%;
+    --card: 215 35% 11%;
+    --card-foreground: 204 45% 96%;
+    --primary: 160 84% 39%;
+    --primary-foreground: 216 42% 7%;
+    --secondary: 215 30% 16%;
+    --secondary-foreground: 204 45% 96%;
+    --muted: 215 28% 16%;
     --muted-foreground: 215 20% 68%;
-    --accent: 160 84% 45%;
-    --accent-foreground: 213 38% 8%;
-    --border: 215 25% 22%;
-    --input: 215 25% 22%;
-    --ring: 168 72% 40%;
+    --accent: 199 89% 54%;
+    --accent-foreground: 216 42% 7%;
+    --border: 215 26% 20%;
+    --input: 215 26% 20%;
+    --ring: 160 84% 39%;
   }
 
   * {
@@ -46,6 +46,18 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.08) 0px, transparent 45%),
+      radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.06) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.12) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(5, 150, 105, 0.12) 0px, transparent 45%),
+      radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
   }
 
   h1, h2, h3, h4 {
@@ -59,4 +71,18 @@
 
 .skip-link {
   @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg;
+}
+
+@keyframes eco-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-eco-gradient {
+  background-size: 200% 200%;
+  animation: eco-gradient-shift 10s ease infinite;
 }

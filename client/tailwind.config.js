@@ -30,6 +30,14 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        eco: {
+          emerald: '#059669',
+          forest: '#064E3B',
+          sky: '#0EA5E9',
+          purple: '#8B5CF6',
+          orange: '#F59E0B',
+          coral: '#F97316',
+        },
         warning: {
           DEFAULT: '#F59E0B',
           foreground: '#FFFFFF',
@@ -49,8 +57,8 @@ export default {
         sm: 'calc(var(--radius) - 4px)',
       },
       boxShadow: {
-        card: '0 1px 3px 0 rgba(16, 42, 67, 0.06), 0 1px 2px -1px rgba(16, 42, 67, 0.04)',
-        elevated: '0 10px 25px -5px rgba(16, 42, 67, 0.08), 0 8px 10px -6px rgba(16, 42, 67, 0.04)',
+        card: '0 2px 10px -2px rgba(6, 78, 59, 0.06), 0 1px 3px -1px rgba(14, 165, 233, 0.06)',
+        elevated: '0 14px 30px -8px rgba(6, 78, 59, 0.12), 0 6px 14px -6px rgba(14, 165, 233, 0.1)',
       },
     },
   },
