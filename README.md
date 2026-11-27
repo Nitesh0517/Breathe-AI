@@ -15,11 +15,11 @@ Winter smog and urban air pollution disproportionately disrupt families, student
 
 ## 2. Project Overview
 
-BreatheWise AI is a full-stack React + Express + TypeScript web application powered by **Open-Meteo** atmospheric APIs, a transparent **Smart Decision Engine**, and **Google Gemini** (`@google/genai`) structured AI reasoning.
+BreatheWise AI is a full-stack React + Express + TypeScript web application featuring a **Vibrant Eco-Tech** interface powered by **Open-Meteo** atmospheric APIs, a deterministic **Smart Decision Engine**, and **Google Gemini** (`@google/genai`) structured AI reasoning.
 
 - **Default Demonstration City:** Kolkata, West Bengal, India (plus worldwide city search).
-- **Explicit Air Quality Standard:** All readings and thresholds strictly use **US AQI** and never mix US AQI with Indian CPCB AQI.
-- **Resilient & Honest Data Policy:** Never fabricates random AQI readings when an API fails; provides explicit missing-value labels (`Unavailable`), retry controls, and a clearly marked **Demonstration Mode**.
+- **Explicit Air Quality Standard:** All readings and thresholds strictly use the **US EPA US AQI (0–500)** scale and never mix US AQI with Indian CPCB AQI.
+- **Resilient & Honest Data Policy:** Never fabricates random AQI readings when an API fails; provides explicit missing-value labels (`Unavailable` / `No Reading`), retry controls, and a clearly marked **Demonstration Mode**.
 
 ---
 
@@ -28,6 +28,7 @@ BreatheWise AI is a full-stack React + Express + TypeScript web application powe
 | Traditional AQI Dashboards | BreatheWise AI |
 | --- | --- |
 | Shows raw numbers without context | Translates US AQI & pollutants into daily actions |
+| Plots incompatible units together | Uses a dual-axis forecast chart (`US AQI` vs `PM2.5 µg/m³`) |
 | Generic one-size-fits-all alerts | Tailored by age group, lifestyle, activities & travel mode |
 | Siloed from climate habits | Connects personal protection to low-emission commuting |
 | Breaks or guesses when APIs fail | Transparent fallback Decision Engine & Demonstration Mode |
@@ -36,16 +37,21 @@ BreatheWise AI is a full-stack React + Express + TypeScript web application powe
 
 ## 4. Main Features
 
-1. **Premium Climate-Tech Landing Page** — Animated US AQI preview, city search entry, workflow overview, and light/dark mode.
+1. **Vibrant Eco-Tech Landing Page** — Gradient atmospheric hero, live animated US AQI preview card, city search entry, workflow overview, and light/dark mode.
 2. **Privacy-First Onboarding** — Captures location, age group (`Child`, `Adult`, `Senior`), lifestyle, daily activities, concerns, and preferred travel—stored in browser `localStorage` with zero medical history required.
-3. **Main Air Quality Dashboard** — Semi-circular US AQI gauge, 6 pollutant cards (`PM2.5`, `PM10`, `CO`, `NO₂`, `SO₂`, `O₃`), 24-hour Recharts forecast curve, best outdoor window, and AI daily summary.
-4. **AI Air Quality Assistant (`POST /api/assistant`)** — Uses Google Gemini with structured JSON schema output (and automatic rule-based fallback) to return 7 clear sections: Situation Summary, Pollution Analysis, Recommended Actions, Indoor Protection, Outdoor Activity Guidance, Sustainable Alternatives, and Environmental Impact Explanation.
-5. **Smart Daily Planner** — Morning, afternoon, and evening routines adapted to live data, explaining **why** each step is suggested, with completion tracking.
-6. **Indoor Air Quality Guide** — Dynamic window-ventilation guidance, true HEPA purifier tips, kitchen exhaust, smoke/dust control, and **Indoor Plants: Myths vs. Scientific Evidence**.
+3. **Main Air Quality Dashboard** —
+   - Spectrum-backed **0–500 US EPA AQI Gauge** with pulsing indicator, category pill, health advisory, last-updated timestamp, and accessible 6-band scale legend.
+   - **Critical Pollution Alert Banner** automatically highlighted when `US AQI > 150`.
+   - **AI-Guided Daily Summary & Insights** showing current conditions, dominant pollutant + concentration, best outdoor window, indoor ventilation guidance, and the **Top 3 Recommendations** with *why they matter* and *indoor alternatives*.
+   - **6 Color-Coded Pollutant Cards** (`PM2.5`, `PM10`, `CO`, `NO₂`, `SO₂`, `O₃`) with individual icons and accessible text status badges (`Within Range`, `Elevated`, `High`, `No Reading`).
+   - **Dual-Axis 24-Hour Forecast Chart** plotting `US AQI` on the left axis and `PM2.5 (µg/m³)` on the right axis, with a current-time `"Now"` marker, forecast period window, and Open-Meteo attribution.
+4. **AI Air Quality Assistant (`POST /api/assistant`)** — Chat-inspired assistant with persistent conversation history, typing indicator, colorful quick-prompt chips, per-error **Retry** controls, and structured 7-section responses powered by Google Gemini (with automatic rule-based fallback).
+5. **Smart Daily Planner** — Color-coded Morning, Afternoon, and Evening timeline routines with animated progress bar, **why** explanations, indoor alternatives, and completion tracking.
+6. **Indoor Air Quality Guide** — Dynamic window-ventilation status, true HEPA purifier guidance, kitchen exhaust, smoke/dust control, and **Indoor Plants: Myths vs. Scientific Evidence**.
 7. **Green Mobility Advisor** — Compares 6 transport options (`Public transport`, `Walking`, `Cycling`, `Carpooling`, `Electric mobility`, `Conventional private vehicles`) with transparent reference emission factors.
 8. **Family Protection Mode** — Age-tailored educational precautions for children, adults, and senior citizens with clear medical disclaimers.
-9. **Environmental Impact Tracker** — Tracks completed clean-air habits, public transit/carpool trips, weekly progress chart, and awareness score with explicit estimation assumptions.
-10. **Global City Search** — Live Open-Meteo Geocoding search suggestions and favorite cities saved locally.
+9. **Environmental Impact Tracker** — Tracks completed clean-air habits, public transit/carpool trips, weekly Recharts progress bar chart, and transparent awareness score (`0–100`).
+10. **Global City Search & Favorites** — Live Open-Meteo Geocoding search suggestions, client-side TTL caching (with manual force-refresh), and favorite cities persisted locally.
 
 ---
 
@@ -71,9 +77,9 @@ breathewise-ai/
 │   │   ├── layouts/          # Responsive DashboardLayout (sidebar + drawer + header)
 │   │   ├── lib/              # Formatting & class utilities
 │   │   ├── pages/            # Landing, Onboarding, Dashboard, Assistant, Planner, Indoor, Mobility, Family, Impact
-│   │   ├── services/         # Typed backend API client
+│   │   ├── services/         # Typed backend API client with TTL memory cache
 │   │   ├── types/            # Shared TypeScript contracts
-│   │   ├── utils/            # US AQI visual mapping
+│   │   ├── utils/            # US EPA AQI visual mapping & scale bands
 │   │   └── tests/            # Vitest + React Testing Library suite
 │   └── package.json
 ├── server/
@@ -96,8 +102,8 @@ breathewise-ai/
 
 ## 7. API Integrations
 
-- **Open-Meteo Geocoding API** (`https://geocoding-api.open-meteo.com/v1/search`) — City autocomplete, coordinates, country/state metadata, cached for 30 minutes.
-- **Open-Meteo Air Quality API** (`https://air-quality-api.open-meteo.com/v1/air-quality`) — Current and 48-hour hourly forecast (`us_aqi`, `pm2_5`, `pm10`, `carbon_monoxide`, `nitrogen_dioxide`, `sulphur_dioxide`, `ozone`) with `timezone=auto`, 8.5s timeout, and 5-minute TTL cache.
+- **Open-Meteo Geocoding API** (`https://geocoding-api.open-meteo.com/v1/search`) — City autocomplete, coordinates, country/state metadata, cached for 30 minutes on the server and 10 minutes on the client.
+- **Open-Meteo Air Quality API** (`https://air-quality-api.open-meteo.com/v1/air-quality`) — Current and 48-hour hourly forecast (`us_aqi`, `pm2_5`, `pm10`, `carbon_monoxide`, `nitrogen_dioxide`, `sulphur_dioxide`, `ozone`) with `timezone=auto`, 8.5s timeout, 5-minute server TTL cache, and 3-minute client cache (bypassed on explicit refresh).
 - **Internal REST API:**
   - `GET /api/health` — Service & AI configuration status.
   - `GET /api/cities?q=...` — Validated city search proxy.
@@ -113,9 +119,9 @@ breathewise-ai/
 BreatheWise AI separates deterministic environmental reasoning from generative explanation:
 
 1. **Rule-Based Decision Engine (`server/src/services/decisionEngine.ts`):**
-   - Classifies `us_aqi` strictly along US EPA US AQI bands (`Good`, `Moderate`, `Unhealthy for Sensitive Groups`, `Unhealthy`, `Very Unhealthy`, `Hazardous`).
+   - Classifies `us_aqi` strictly along US EPA US AQI bands (`Good 0–50`, `Moderate 51–100`, `Unhealthy for Sensitive Groups 101–150`, `Unhealthy 151–200`, `Very Unhealthy 201–300`, `Hazardous 301–500`).
    - Ranks dominant pollutants (`PM2.5`, `PM10`, `NO₂`, `O₃`, `SO₂`, `CO`) relative to reference thresholds.
-   - Scans the next 18 hours of forecast data to locate the lowest-pollution 2-hour window and advises users to re-check live updates.
+   - Scans the next 18 hours of forecast data to locate the lowest-pollution 2-hour window and explicitly warns against strenuous outdoor exercise whenever projected US AQI remains unhealthy (`> 150`).
    - Evaluates user profile (`ageGroup`, `activities`, `preferredTravel`)—for example, pausing vigorous cycling or roadside runs when US AQI > 150 and suggesting enclosed transit or indoor alternatives.
 2. **Google Gemini Integration (`server/src/services/geminiService.ts`):**
    - Enforces a strict `responseSchema` (`application/json`) so responses always return all 7 actionable sections.
@@ -183,8 +189,8 @@ npm test
 
 Run individually:
 ```bash
-npm run test:server   # 11 Vitest + Supertest tests (US AQI, Decision Engine, validation, fallback, Open-Meteo mapping)
-npm run test:client   # 6 Vitest + React Testing Library tests (UI, city search, missing pollutants, error state, planner, assistant)
+npm run test:server   # 11 Vitest + Supertest tests (US AQI, Decision Engine, validation, fallback, Open-Meteo mapping, CORS)
+npm run test:client   # 8 Vitest + React Testing Library tests (US AQI gauge/alerts, dual-axis chart, city search, onboarding, planner, assistant history/retry)
 npm run lint          # TypeScript strict typecheck across server & client
 ```
 
@@ -198,7 +204,7 @@ The repository includes `render.yaml` configured for a single Render Web Service
 3. Build Command: `npm install && npm run build`
 4. Start Command: `npm start`
 5. Health Check Path: `/api/health`
-6. Add `GEMINI_API_KEY` in Render Environment Variables (and set `CLIENT_ORIGIN` if serving from a custom domain).
+6. Add `GEMINI_API_KEY` in Render Environment Variables (and set `CLIENT_ORIGIN` if serving from a custom domain; same-origin asset and API requests work automatically).
 
 ---
 
@@ -214,7 +220,7 @@ The repository includes `render.yaml` configured for a single Render Web Service
 
 - `GEMINI_API_KEY` is read exclusively on the Node.js server and never bundled into client code.
 - `helmet` configures Content Security Policy and secure HTTP headers.
-- Strict CORS origin allowlist via `CLIENT_ORIGIN`.
+- Dynamic same-origin + allowlisted `CLIENT_ORIGIN` CORS policy.
 - Zod schemas validate all query parameters and JSON payloads with a `50kb` body limit.
 - `express-rate-limit` protects `/api/*` (`60 req/min`) and `/api/assistant` (`20 req/min`).
 - Control-character sanitization and bounded prompt length guard Gemini requests.
