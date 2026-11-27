@@ -84,12 +84,14 @@ breathewise-ai/
 │   └── package.json
 ├── server/
 │   ├── src/
+│   │   ├── config/           # Environment loader (server/.env and root .env)
 │   │   ├── middleware/       # Helmet, CORS, rate limiters, Zod validation
 │   │   ├── routes/           # /api/health, /api/cities, /api/air-quality, /api/decisions, /api/assistant
 │   │   ├── services/         # openMeteoService, decisionEngine, geminiService
 │   │   ├── utils/            # US AQI classifier, dominant pollutant, TTL cache
 │   │   ├── types/            # Server TypeScript definitions
 │   │   └── tests/            # Vitest + Supertest API & Decision Engine tests
+│   ├── .env.example
 │   └── package.json
 ├── .env.example
 ├── .gitignore
@@ -124,9 +126,9 @@ BreatheWise AI separates deterministic environmental reasoning from generative e
    - Scans the next 18 hours of forecast data to locate the lowest-pollution 2-hour window and explicitly warns against strenuous outdoor exercise whenever projected US AQI remains unhealthy (`> 150`).
    - Evaluates user profile (`ageGroup`, `activities`, `preferredTravel`)—for example, pausing vigorous cycling or roadside runs when US AQI > 150 and suggesting enclosed transit or indoor alternatives.
 2. **Google Gemini Integration (`server/src/services/geminiService.ts`):**
-   - Enforces a strict `responseSchema` (`application/json`) so responses always return all 7 actionable sections.
+   - Uses `@google/genai` (`gemini-2.5-flash` by default) with a strict `responseSchema` (`application/json`) so responses always return all 7 actionable sections.
    - Instructs the model never to fabricate missing pollutant values, never to make medical diagnoses, and never to claim ordinary houseplants purify hazardous smog.
-   - Falls back seamlessly to `buildRuleBasedAssistantResponse()` whenever `GEMINI_API_KEY` is unconfigured or unavailable.
+   - Enforces an 18-second abort timeout and sanitized error handling, falling back seamlessly to `buildRuleBasedAssistantResponse()` whenever `GEMINI_API_KEY` is unconfigured or unavailable.
 
 ---
 
@@ -138,23 +140,23 @@ BreatheWise AI separates deterministic environmental reasoning from generative e
 
 ### Install Dependencies
 ```bash
-git clone <your-public-repo-url>
-cd breathewise-ai
+git clone https://github.com/Nitesh0517/Breathe-AI.git
+cd Breathe-AI
 npm install
 ```
 
 ### Environment Configuration
-Copy `.env.example` to `.env` in the repository root:
+Copy `.env.example` to `.env` in the repository root (or `server/.env.example` to `server/.env` — both are loaded automatically by `server/src/config/env.ts`):
 
 ```bash
 cp .env.example .env
 ```
 
-Variables in `.env`:
+Variables in `.env` (paste your raw API key without quotes or `< >` brackets):
 ```env
 PORT=5000
 NODE_ENV=development
-GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=AIza_your_actual_gemini_api_key
 GEMINI_MODEL=gemini-2.5-flash
 CLIENT_ORIGIN=http://localhost:5173
 RATE_LIMIT_WINDOW_MS=60000
@@ -189,7 +191,7 @@ npm test
 
 Run individually:
 ```bash
-npm run test:server   # 11 Vitest + Supertest tests (US AQI, Decision Engine, validation, fallback, Open-Meteo mapping, CORS)
+npm run test:server   # 12 Vitest + Supertest tests (US AQI, Decision Engine, validation, Gemini SDK, fallback, Open-Meteo mapping, CORS)
 npm run test:client   # 8 Vitest + React Testing Library tests (US AQI gauge/alerts, dual-axis chart, city search, onboarding, planner, assistant history/retry)
 npm run lint          # TypeScript strict typecheck across server & client
 ```
