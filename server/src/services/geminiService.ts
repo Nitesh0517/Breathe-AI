@@ -8,7 +8,8 @@ import {
   normalizeProfile,
 } from './decisionEngine.js';
 
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const DEFAULT_MODEL = 'gemini-3-flash-preview';
+const FALLBACK_MODELS = ['gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-flash-latest'];
 
 function hasUsableApiKey(): boolean {
   const key = process.env.GEMINI_API_KEY?.trim();
@@ -94,7 +95,8 @@ export async function generateAssistantAdvice(
 
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const modelName = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+    const primaryModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+    const candidateModels = Array.from(new Set([primaryModel, ...FALLBACK_MODELS]));
 
     const current = payload.airQuality?.current ?? null;
     const hourlySlice = Array.isArray(payload.forecast)
@@ -142,28 +144,49 @@ export async function generateAssistantAdvice(
 
     const prompt = `Context JSON:\n${JSON.stringify(contextBlock, null, 2)}\n\nUser Question: "${cleanQuestion}"`;
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 18000);
-    let response;
-    try {
-      response = await ai.models.generateContent({
-        model: modelName,
-        contents: prompt,
-        config: {
-          abortSignal: controller.signal,
-          systemInstruction,
-          responseMimeType: 'application/json',
-          responseSchema: ASSISTANT_RESPONSE_SCHEMA,
-          temperature: 0.35,
-        },
-      });
-    } finally {
-      clearTimeout(timeoutId);
+    let response: { text?: string } | undefined;
+    let usedModel = primaryModel;
+    let lastError: unknown;
+
+    for (const candidateModel of candidateModels) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 16000);
+      try {
+        response = await ai.models.generateContent({
+          model: candidateModel,
+          contents: prompt,
+          config: {
+            abortSignal: controller.signal,
+            systemInstruction,
+            responseMimeType: 'application/json',
+            responseSchema: ASSISTANT_RESPONSE_SCHEMA,
+            temperature: 0.35,
+          },
+        });
+        usedModel = candidateModel;
+        if (response.text?.trim()) {
+          break;
+        }
+      } catch (err) {
+        lastError = err;
+        const status = (err as { status?: number })?.status;
+        // Retry next candidate only on transient model unavailability (404 / 503 / 429) or timeout
+        const isRetryable =
+          status === 404 ||
+          status === 503 ||
+          status === 429 ||
+          (err instanceof Error && err.name === 'AbortError');
+        if (!isRetryable) {
+          throw err;
+        }
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
-    const rawText = response.text?.trim();
+    const rawText = response?.text?.trim();
     if (!rawText) {
-      throw new Error('Empty response received from Gemini API.');
+      throw lastError ?? new Error('Empty response received from Gemini API.');
     }
 
     const parsed = JSON.parse(rawText) as Omit<
@@ -188,7 +211,7 @@ export async function generateAssistantAdvice(
       disclaimer:
         'Educational guidance only — based on US AQI and available atmospheric data. Not a substitute for professional medical advice.',
       source: 'gemini',
-      modelUsed: modelName,
+      modelUsed: usedModel,
       generatedAt: new Date().toISOString(),
     };
   } catch (err) {

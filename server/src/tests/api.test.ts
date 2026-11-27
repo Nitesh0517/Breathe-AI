@@ -203,7 +203,7 @@ describe('BreatheWise AI API Endpoints & Security Validation', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.source).toBe('gemini');
-    expect(res.body.modelUsed).toBe('gemini-2.5-flash');
+    expect(res.body.modelUsed).toBe('gemini-3-flash-preview');
     expect(res.body.situationSummary).toContain('199');
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const [calledUrl, calledInit] = fetchSpy.mock.calls[0] as [string, RequestInit];

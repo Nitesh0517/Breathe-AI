@@ -126,7 +126,7 @@ BreatheWise AI separates deterministic environmental reasoning from generative e
    - Scans the next 18 hours of forecast data to locate the lowest-pollution 2-hour window and explicitly warns against strenuous outdoor exercise whenever projected US AQI remains unhealthy (`> 150`).
    - Evaluates user profile (`ageGroup`, `activities`, `preferredTravel`)—for example, pausing vigorous cycling or roadside runs when US AQI > 150 and suggesting enclosed transit or indoor alternatives.
 2. **Google Gemini Integration (`server/src/services/geminiService.ts`):**
-   - Uses `@google/genai` (`gemini-2.5-flash` by default) with a strict `responseSchema` (`application/json`) so responses always return all 7 actionable sections.
+   - Uses `@google/genai` (`gemini-3-flash-preview` by default) with a strict `responseSchema` (`application/json`) so responses always return all 7 actionable sections.
    - Instructs the model never to fabricate missing pollutant values, never to make medical diagnoses, and never to claim ordinary houseplants purify hazardous smog.
    - Enforces an 18-second abort timeout and sanitized error handling, falling back seamlessly to `buildRuleBasedAssistantResponse()` whenever `GEMINI_API_KEY` is unconfigured or unavailable.
 
@@ -157,7 +157,7 @@ Variables in `.env` (paste your raw API key without quotes or `< >` brackets):
 PORT=5000
 NODE_ENV=development
 GEMINI_API_KEY=AIza_your_actual_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3-flash-preview
 CLIENT_ORIGIN=http://localhost:5173
 RATE_LIMIT_WINDOW_MS=60000
 RATE_LIMIT_MAX_REQUESTS=60
@@ -213,7 +213,7 @@ The repository includes `render.yaml` configured for a single Render Web Service
 Root [vercel.json](./vercel.json) + [api/[...route].mjs](./api/[...route].mjs) allow importing `Nitesh0517/Breathe-AI` directly into Vercel without changing Root Directory:
 1. Import `Nitesh0517/Breathe-AI` in Vercel (`https://vercel.com/new`).
 2. Leave **Root Directory** at `./` (root `vercel.json` builds both `client/dist` and `server/dist`, serves the React SPA, and routes `/api/*` to Express).
-3. Add Environment Variable `GEMINI_API_KEY` (and optional `GEMINI_MODEL=gemini-2.5-flash`).
+3. Add Environment Variable `GEMINI_API_KEY` (and optional `GEMINI_MODEL=gemini-3-flash-preview`).
 4. Click **Deploy** (or **Redeploy**).
 
 *(Alternatively, you can still deploy `client` alone on Vercel with `VITE_API_BASE_URL` pointing to a separate Render backend.)*
