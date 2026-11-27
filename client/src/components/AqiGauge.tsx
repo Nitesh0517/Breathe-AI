@@ -1,22 +1,24 @@
-import { getUsAqiVisualMeta } from '@/utils/aqi';
+import { motion } from 'framer-motion';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
+import { getUsAqiVisualMeta, US_AQI_SCALE_BANDS } from '@/utils/aqi';
 import { Badge } from '@/components/ui/badge';
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react';
 
 interface AqiGaugeProps {
   usAqi: number | null | undefined;
   trend?: 'improving' | 'worsening' | 'stable' | 'unknown';
+  lastUpdated?: string;
 }
 
-export function AqiGauge({ usAqi, trend = 'unknown' }: AqiGaugeProps) {
+export function AqiGauge({ usAqi, trend = 'unknown', lastUpdated }: AqiGaugeProps) {
   const meta = getUsAqiVisualMeta(usAqi);
   const hasValue = typeof usAqi === 'number' && !Number.isNaN(usAqi);
-  const clamped = hasValue ? Math.min(Math.max(usAqi, 0), 350) : 0;
-  const pct = clamped / 350;
+  const clamped = hasValue ? Math.min(Math.max(usAqi, 0), 500) : 0;
+  const pct = clamped / 500;
 
-  // Semi-circle arc geometry (center 115, 112; radius 86)
-  const cx = 115;
-  const cy = 112;
-  const radius = 86;
+  // Semi-circle arc geometry (center 120, 114; radius 88)
+  const cx = 120;
+  const cy = 114;
+  const radius = 88;
   const circumference = Math.PI * radius;
   const dashOffset = circumference * (1 - pct);
 
@@ -50,25 +52,26 @@ export function AqiGauge({ usAqi, trend = 'unknown' }: AqiGaugeProps) {
 
   return (
     <div
-      className="flex flex-col items-center justify-center py-2"
+      className="flex flex-col items-center justify-center py-1"
       role="region"
       aria-label={`Current US AQI is ${usAqi ?? 'unavailable'}, category ${meta.label}`}
     >
       <div className="relative flex items-center justify-center">
         <svg
-          width="230"
-          height="134"
-          viewBox="0 0 230 134"
+          width="240"
+          height="136"
+          viewBox="0 0 240 136"
           className="overflow-visible"
           aria-hidden="true"
         >
           <defs>
             <linearGradient id="aqiEcoSpectrum" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#059669" />
-              <stop offset="30%" stopColor="#0EA5E9" />
-              <stop offset="55%" stopColor="#F59E0B" />
-              <stop offset="78%" stopColor="#F97316" />
-              <stop offset="100%" stopColor="#8B5CF6" />
+              <stop offset="20%" stopColor="#F59E0B" />
+              <stop offset="40%" stopColor="#F97316" />
+              <stop offset="60%" stopColor="#EF4444" />
+              <stop offset="80%" stopColor="#8B5CF6" />
+              <stop offset="100%" stopColor="#991B1B" />
             </linearGradient>
             <linearGradient id="aqiActiveArc" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor={meta.ringColor} />
@@ -76,12 +79,20 @@ export function AqiGauge({ usAqi, trend = 'unknown' }: AqiGaugeProps) {
             </linearGradient>
           </defs>
 
-          {/* Subtle full-spectrum background track */}
+          {/* Scale tick labels at 0 and 500 */}
+          <text x="20" y="130" className="fill-muted-foreground text-[10px] font-medium">
+            0
+          </text>
+          <text x="204" y="130" className="fill-muted-foreground text-[10px] font-medium">
+            500
+          </text>
+
+          {/* Full-spectrum background track */}
           <path
             d={`M ${cx - radius} ${cy} A ${radius} ${radius} 0 0 1 ${cx + radius} ${cy}`}
             fill="none"
             stroke="url(#aqiEcoSpectrum)"
-            strokeOpacity="0.18"
+            strokeOpacity="0.22"
             strokeWidth="16"
             strokeLinecap="round"
           />
@@ -99,6 +110,16 @@ export function AqiGauge({ usAqi, trend = 'unknown' }: AqiGaugeProps) {
                 strokeDashoffset={dashOffset}
                 style={{ transition: 'stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1)' }}
               />
+              {/* Subtle pulsing halo around active indicator */}
+              <motion.circle
+                cx={dotX}
+                cy={dotY}
+                r="10"
+                fill={meta.ringEndColor}
+                initial={{ opacity: 0.35, scale: 0.9 }}
+                animate={{ opacity: [0.45, 0.12, 0.45], scale: [0.95, 1.35, 0.95] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+              />
               <circle
                 cx={dotX}
                 cy={dotY}
@@ -111,35 +132,53 @@ export function AqiGauge({ usAqi, trend = 'unknown' }: AqiGaugeProps) {
           )}
         </svg>
 
-        <div className="absolute bottom-2 flex flex-col items-center text-center">
-          <span className="rounded-full bg-background/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground shadow-xs">
-            US AQI
+        <div className="absolute bottom-3 flex flex-col items-center text-center">
+          <span className="rounded-full bg-card/90 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground shadow-xs">
+            US AQI · EPA Scale
           </span>
-          <span className={`mt-0.5 font-display text-4xl font-extrabold ${meta.textClass}`}>
+          <span className={`mt-1 font-display text-4xl font-extrabold ${meta.textClass}`}>
             {hasValue ? Math.round(usAqi) : '—'}
           </span>
         </div>
       </div>
 
-      {/* Category & Scale bar */}
-      <div className="mt-2 flex w-full max-w-[220px] items-center gap-1" aria-hidden="true">
-        <span className="h-1.5 flex-1 rounded-full bg-emerald-500" />
-        <span className="h-1.5 flex-1 rounded-full bg-amber-400" />
-        <span className="h-1.5 flex-1 rounded-full bg-orange-500" />
-        <span className="h-1.5 flex-1 rounded-full bg-red-500" />
-        <span className="h-1.5 flex-1 rounded-full bg-purple-500" />
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      {/* Category & Trend badges (Text + Color for accessibility) */}
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         <Badge className={meta.badgeClass}>{meta.label}</Badge>
         <Badge className={trendColorClass}>
           <TrendIcon className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{trendText}</span>
         </Badge>
       </div>
-      <p className="mt-2 max-w-xs text-center text-xs text-muted-foreground">
-        {meta.description}
-      </p>
+
+      {/* Health Advisory */}
+      <div className="mt-3 w-full rounded-xl border bg-card/80 p-3 text-center backdrop-blur-xs">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          Health Advisory
+        </p>
+        <p className="mt-0.5 text-xs leading-relaxed text-foreground">{meta.description}</p>
+        {lastUpdated && (
+          <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <Clock className="h-3 w-3 text-sky-500" aria-hidden="true" />
+            <span>Updated: {lastUpdated}</span>
+          </p>
+        )}
+      </div>
+
+      {/* Accessible US AQI Scale Legend */}
+      <div className="mt-3 grid w-full grid-cols-3 gap-1.5 text-[10px]">
+        {US_AQI_SCALE_BANDS.map((band) => (
+          <div
+            key={band.label}
+            className="flex items-center gap-1.5 rounded-lg border bg-card/70 px-2 py-1"
+          >
+            <span className={`h-2 w-2 shrink-0 rounded-full ${band.colorClass}`} aria-hidden="true" />
+            <span className="truncate font-medium text-foreground">
+              {band.label} <span className="text-muted-foreground">{band.range}</span>
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

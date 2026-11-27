@@ -84,11 +84,18 @@ export function findBestOutdoorWindow(hourly: AirQualityHourlyPoint[]): {
   const roundedAvg = Math.round(bestAvg);
   const windowCat = classifyUsAqi(roundedAvg);
 
+  const note =
+    roundedAvg > 150
+      ? `Even during the lowest-pollution window, projected US AQI stays ~${roundedAvg} (${windowCat.label}). Avoid strenuous outdoor exercise, keep essential trips brief, and re-check live readings.`
+      : roundedAvg > 100
+        ? `Projected US AQI averages ~${roundedAvg} (${windowCat.label}) during this window. Favor light activity over strenuous workouts and re-check live readings before heading out.`
+        : `Projected US AQI averages ~${roundedAvg} (${windowCat.label}) during this window. Conditions can shift quickly, so re-check live readings before heading out.`;
+
   return {
     available: true,
     windowLabel: `${startLabel} – ${endLabel}`,
     averageUsAqi: roundedAvg,
-    note: `Projected US AQI averages ~${roundedAvg} (${windowCat.label}) during this window. Conditions can shift quickly, so re-check live readings before heading out.`,
+    note,
   };
 }
 
@@ -220,9 +227,11 @@ export function runDecisionEngine(
           timeOfDay: 'morning',
           title: 'Pre-Activity Air Quality Check & Light Start',
           action:
-            prefersActiveOutdoor
-              ? 'Verify live US AQI before heading out; keep morning walks or jogs on low-traffic residential paths.'
-              : 'Review the morning US AQI forecast before planning outdoor errands or school commutes.',
+            isElevated
+              ? 'Skip intense outdoor runs; opt for lighter, shorter walks away from busy roads and check live US AQI first.'
+              : prefersActiveOutdoor
+                ? 'Verify live US AQI before heading out; keep morning walks or jogs on low-traffic residential paths.'
+                : 'Review the morning US AQI forecast before planning outdoor errands or school commutes.',
           why: `Even on ${category.label.toLowerCase()} days (US AQI: ${usAqi ?? 'N/A'}), early-morning traffic spikes NO₂ and PM2.5 along main roads.`,
           indoorAlternative: 'Indoor stretching or indoor track workout if roadside haze is visible.',
           category: 'outdoor',

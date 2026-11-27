@@ -3,6 +3,7 @@ import type { AqiCategoryKey } from '@/types';
 export interface AqiVisualMeta {
   key: AqiCategoryKey;
   label: string;
+  shortLabel: string;
   badgeClass: string;
   textClass: string;
   ringColor: string;
@@ -10,13 +11,24 @@ export interface AqiVisualMeta {
   barColor: string;
   heroGradientClass: string;
   description: string;
+  isCriticalAlert: boolean;
 }
+
+export const US_AQI_SCALE_BANDS = [
+  { label: 'Good', range: '0–50', colorClass: 'bg-emerald-500' },
+  { label: 'Moderate', range: '51–100', colorClass: 'bg-amber-400' },
+  { label: 'Sensitive', range: '101–150', colorClass: 'bg-orange-500' },
+  { label: 'Unhealthy', range: '151–200', colorClass: 'bg-red-500' },
+  { label: 'Very Unhealthy', range: '201–300', colorClass: 'bg-purple-600' },
+  { label: 'Hazardous', range: '301–500', colorClass: 'bg-rose-900' },
+] as const;
 
 export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualMeta {
   if (typeof usAqi !== 'number' || Number.isNaN(usAqi) || usAqi < 0) {
     return {
       key: 'unavailable',
       label: 'Unavailable',
+      shortLabel: 'Unavailable',
       badgeClass:
         'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
       textClass: 'text-slate-600 dark:text-slate-400',
@@ -26,6 +38,7 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
       heroGradientClass:
         'from-slate-50 via-sky-50/70 to-white dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 border-slate-200 dark:border-slate-800',
       description: 'Live US AQI reading is currently unavailable.',
+      isCriticalAlert: false,
     };
   }
 
@@ -33,15 +46,17 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'good',
       label: 'Good (US AQI 0–50)',
+      shortLabel: 'Good',
       badgeClass:
         'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-700',
       textClass: 'text-emerald-700 dark:text-emerald-400',
       ringColor: '#059669',
-      ringEndColor: '#0EA5E9',
+      ringEndColor: '#10B981',
       barColor: '#059669',
       heroGradientClass:
         'from-emerald-50 via-sky-50/70 to-white dark:from-emerald-950/50 dark:via-sky-950/30 dark:to-slate-900 border-emerald-200/80 dark:border-emerald-800/70',
-      description: 'Clean air for outdoor exercise and natural ventilation.',
+      description: 'Clean air for outdoor exercise and brief natural ventilation.',
+      isCriticalAlert: false,
     };
   }
 
@@ -49,22 +64,25 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'moderate',
       label: 'Moderate (US AQI 51–100)',
+      shortLabel: 'Moderate',
       badgeClass:
         'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-300 dark:border-amber-700',
       textClass: 'text-amber-700 dark:text-amber-400',
-      ringColor: '#0EA5E9',
-      ringEndColor: '#F59E0B',
+      ringColor: '#F59E0B',
+      ringEndColor: '#EAB308',
       barColor: '#F59E0B',
       heroGradientClass:
-        'from-sky-50 via-amber-50/55 to-white dark:from-sky-950/40 dark:via-amber-950/25 dark:to-slate-900 border-sky-200/80 dark:border-sky-800/70',
-      description: 'Acceptable air quality; sensitive groups should monitor prolonged exertion.',
+        'from-amber-50/70 via-sky-50/60 to-white dark:from-amber-950/30 dark:via-sky-950/25 dark:to-slate-900 border-amber-200/80 dark:border-amber-800/70',
+      description: 'Acceptable air quality; unusually sensitive individuals should pace prolonged exertion.',
+      isCriticalAlert: false,
     };
   }
 
   if (usAqi <= 150) {
     return {
       key: 'sensitive',
-      label: 'Sensitive Groups (US AQI 101–150)',
+      label: 'Unhealthy for Sensitive Groups (US AQI 101–150)',
+      shortLabel: 'Sensitive Groups',
       badgeClass:
         'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-950/70 dark:text-orange-300 dark:border-orange-700',
       textClass: 'text-orange-600 dark:text-orange-400',
@@ -73,7 +91,8 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
       barColor: '#F97316',
       heroGradientClass:
         'from-amber-50 via-orange-50/70 to-white dark:from-amber-950/40 dark:via-orange-950/30 dark:to-slate-900 border-orange-200/80 dark:border-orange-800/70',
-      description: 'Limit prolonged outdoor exertion for children, seniors, and sensitive groups.',
+      description: 'Children, older adults, and sensitive groups should limit prolonged outdoor exertion.',
+      isCriticalAlert: false,
     };
   }
 
@@ -81,6 +100,7 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'unhealthy',
       label: 'Unhealthy (US AQI 151–200)',
+      shortLabel: 'Unhealthy',
       badgeClass:
         'bg-red-100 text-red-900 border-red-300 dark:bg-red-950/70 dark:text-red-300 dark:border-red-700',
       textClass: 'text-red-600 dark:text-red-400',
@@ -89,7 +109,8 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
       barColor: '#EF4444',
       heroGradientClass:
         'from-orange-50 via-red-50/70 to-white dark:from-orange-950/35 dark:via-red-950/35 dark:to-slate-900 border-red-200/80 dark:border-red-800/70',
-      description: 'Shift vigorous outdoor workouts indoors and keep windows closed.',
+      description: 'Everyone may experience discomfort; shift vigorous outdoor workouts indoors and keep windows closed.',
+      isCriticalAlert: true,
     };
   }
 
@@ -97,6 +118,7 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     return {
       key: 'very_unhealthy',
       label: 'Very Unhealthy (US AQI 201–300)',
+      shortLabel: 'Very Unhealthy',
       badgeClass:
         'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-700',
       textClass: 'text-purple-700 dark:text-purple-400',
@@ -105,13 +127,15 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
       barColor: '#8B5CF6',
       heroGradientClass:
         'from-red-50 via-purple-50/70 to-white dark:from-red-950/40 dark:via-purple-950/35 dark:to-slate-900 border-purple-200/80 dark:border-purple-800/70',
-      description: 'High smog alert: stay indoors when practical and filter indoor air.',
+      description: 'High smog alert: avoid prolonged outdoor exposure and run indoor air filtration.',
+      isCriticalAlert: true,
     };
   }
 
   return {
     key: 'hazardous',
-    label: 'Hazardous (US AQI 301+)',
+    label: 'Hazardous (US AQI 301–500)',
+    shortLabel: 'Hazardous',
     badgeClass: 'bg-rose-950 text-rose-100 border-rose-800',
     textClass: 'text-rose-800 dark:text-rose-300',
     ringColor: '#991B1B',
@@ -119,6 +143,7 @@ export function getUsAqiVisualMeta(usAqi: number | null | undefined): AqiVisualM
     barColor: '#991B1B',
     heroGradientClass:
       'from-rose-100 via-purple-50 to-white dark:from-rose-950/50 dark:via-purple-950/40 dark:to-slate-900 border-rose-300 dark:border-rose-800',
-    description: 'Severe pollution event: minimize all outdoor exposure.',
+    description: 'Severe pollution event: stay indoors as much as practical and seal unfiltered drafts.',
+    isCriticalAlert: true,
   };
 }

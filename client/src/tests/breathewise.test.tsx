@@ -167,7 +167,7 @@ describe('BreatheWise AI Frontend Suite', () => {
     expect(getUsAqiVisualMeta(null).label).toBe('Unavailable');
   });
 
-  it('displays live US AQI and renders missing pollutant values as Unavailable', async () => {
+  it('displays live US AQI, critical alert banner, dual-axis forecast labels, and Unavailable pollutants', async () => {
     mockHealthyFetch();
     render(
       <MemoryRouter>
@@ -182,6 +182,9 @@ describe('BreatheWise AI Frontend Suite', () => {
     });
     expect(screen.getByText('68.4 µg/m³')).toBeInTheDocument();
     expect(screen.getByText('Unavailable')).toBeInTheDocument();
+    expect(screen.getByText(/Critical Air Quality Alert/i)).toBeInTheDocument();
+    expect(screen.getByText(/Left Axis: US AQI/i)).toBeInTheDocument();
+    expect(screen.getByText(/Right Axis: PM2\.5/i)).toBeInTheDocument();
     expect(screen.getByText(/explicitly separated from Indian CPCB AQI/i)).toBeInTheDocument();
   });
 
@@ -300,5 +303,64 @@ describe('BreatheWise AI Frontend Suite', () => {
     await waitFor(() => {
       expect(screen.getByText(/Tailored for senior · cycling/i)).toBeInTheDocument();
     });
+  });
+
+  it('maintains Assistant conversation history and supports Retry on error', async () => {
+    let assistantCalls = 0;
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.startsWith('/api/air-quality')) {
+        return new Response(JSON.stringify(MOCK_AIR_QUALITY), { status: 200 });
+      }
+      if (url.startsWith('/api/decisions')) {
+        return new Response(JSON.stringify(MOCK_DECISION), { status: 200 });
+      }
+      if (url.startsWith('/api/assistant')) {
+        assistantCalls += 1;
+        if (assistantCalls === 1) {
+          return new Response(JSON.stringify({ error: 'Temporary AI outage' }), {
+            status: 503,
+          });
+        }
+        return new Response(
+          JSON.stringify({
+            situationSummary: 'Retry succeeded: US AQI is 158.',
+            pollutionAnalysis: 'PM2.5 is 68.4 µg/m³.',
+            recommendedActions: [{ action: 'Stay indoors', reason: 'Elevated PM2.5' }],
+            indoorProtection: ['Close street-facing windows.'],
+            outdoorActivityGuidance: 'Avoid jogging.',
+            sustainableAlternatives: ['Use public transit.'],
+            environmentalImpactExplanation: 'Lowers tailpipe emissions.',
+            disclaimer: 'Educational only.',
+            source: 'rule-based-fallback',
+            generatedAt: '2026-11-28T02:00:00Z',
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response('{}', { status: 404 });
+    }) as typeof fetch;
+
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <AppProvider>
+          <AssistantPage />
+        </AppProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'What is PM2.5?' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Could not generate assistant response/i)).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: /Retry Question/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Retry succeeded: US AQI is 158/i)).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: /Clear History \(1\)/i })).toBeInTheDocument();
   });
 });

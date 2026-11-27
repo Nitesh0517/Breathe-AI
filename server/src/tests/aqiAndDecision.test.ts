@@ -83,6 +83,10 @@ describe('Smart Decision Engine', () => {
     const window = findBestOutdoorWindow(hourly);
     expect(window.available).toBe(true);
     expect(window.averageUsAqi).toBe(105);
+
+    const severeHourly = hourly.map((pt) => ({ ...pt, usAqi: 185 }));
+    const severeWindow = findBestOutdoorWindow(severeHourly);
+    expect(severeWindow.note.toLowerCase()).toContain('avoid strenuous outdoor exercise');
   });
 
   it('produces complete structured fallback advice without fabricating data when readings are missing', () => {

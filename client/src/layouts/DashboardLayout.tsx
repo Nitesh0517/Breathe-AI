@@ -220,7 +220,7 @@ export function DashboardLayout() {
       )}
 
       {/* Main Content Shell */}
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-card/85 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-2">
             <Button

@@ -7,6 +7,19 @@ import type {
 } from '@/types';
 
 const API_BASE = '/api';
+const AIR_QUALITY_CACHE_TTL_MS = 3 * 60 * 1000;
+const CITY_CACHE_TTL_MS = 10 * 60 * 1000;
+
+const airQualityMemoryCache = new Map<
+  string,
+  { data: AirQualityPayload; expiresAt: number }
+>();
+const cityMemoryCache = new Map<string, { data: CityLocation[]; expiresAt: number }>();
+
+export function clearClientApiCache(): void {
+  airQualityMemoryCache.clear();
+  cityMemoryCache.clear();
+}
 
 export class ApiClientError extends Error {
   readonly status: number;
@@ -35,7 +48,9 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
     const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) {
       throw new ApiClientError(
-        typeof data.error === 'string' ? data.error : `Request failed with HTTP ${response.status}`,
+        typeof data.error === 'string'
+          ? data.error
+          : `Request failed with HTTP ${response.status}`,
         response.status,
         Boolean(data.canUseDemo),
       );
@@ -55,9 +70,20 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 export async function searchCitiesApi(query: string): Promise<CityLocation[]> {
   const trimmed = query.trim();
   if (trimmed.length < 2) return [];
+
+  const cacheKey = trimmed.toLowerCase();
+  const cached = cityMemoryCache.get(cacheKey);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.data;
+  }
+
   const data = await requestJson<{ results: CityLocation[] }>(
     `${API_BASE}/cities?q=${encodeURIComponent(trimmed)}`,
   );
+  cityMemoryCache.set(cacheKey, {
+    data: data.results,
+    expiresAt: Date.now() + CITY_CACHE_TTL_MS,
+  });
   return data.results;
 }
 
@@ -66,7 +92,22 @@ export async function fetchAirQualityApi(params: {
   longitude: number;
   name: string;
   demo?: boolean;
+  forceRefresh?: boolean;
 }): Promise<AirQualityPayload> {
+  const cacheKey = `${params.latitude.toFixed(3)},${params.longitude.toFixed(3)},${Boolean(params.demo)}`;
+  if (!params.forceRefresh) {
+    const cached = airQualityMemoryCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      return {
+        ...cached.data,
+        location: {
+          ...cached.data.location,
+          name: params.name,
+        },
+      };
+    }
+  }
+
   const query = new URLSearchParams({
     lat: String(params.latitude),
     lon: String(params.longitude),
@@ -75,7 +116,14 @@ export async function fetchAirQualityApi(params: {
   if (params.demo) {
     query.set('demo', 'true');
   }
-  return requestJson<AirQualityPayload>(`${API_BASE}/air-quality?${query.toString()}`);
+  const result = await requestJson<AirQualityPayload>(
+    `${API_BASE}/air-quality?${query.toString()}`,
+  );
+  airQualityMemoryCache.set(cacheKey, {
+    data: result,
+    expiresAt: Date.now() + AIR_QUALITY_CACHE_TTL_MS,
+  });
+  return result;
 }
 
 export async function fetchDemoAirQualityApi(name: string): Promise<AirQualityPayload> {

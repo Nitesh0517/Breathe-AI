@@ -73,7 +73,7 @@ interface AppContextValue {
   decision: DecisionEngineOutput | null;
   loadingAq: boolean;
   aqError: string | null;
-  refreshAirQuality: (useDemo?: boolean) => Promise<void>;
+  refreshAirQuality: (useDemo?: boolean, forceRefresh?: boolean) => Promise<void>;
   completedPlanIds: string[];
   togglePlanCompleted: (id: string, title: string) => void;
   impactLogs: ImpactLogEntry[];
@@ -196,7 +196,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshAirQuality = useCallback(
-    async (useDemo = false) => {
+    async (useDemo = false, forceRefresh = false) => {
       setLoadingAq(true);
       setAqError(null);
       try {
@@ -206,6 +206,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               latitude: selectedLocation.latitude,
               longitude: selectedLocation.longitude,
               name: selectedLocation.displayName,
+              forceRefresh,
             });
         setAirQuality(aq);
       } catch (err) {
