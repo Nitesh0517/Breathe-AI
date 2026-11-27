@@ -209,15 +209,14 @@ The repository includes `render.yaml` configured for a single Render Web Service
 5. Health Check Path: `/api/health`
 6. Add `GEMINI_API_KEY` in Render Environment Variables (and set `CLIENT_ORIGIN` if serving from a custom domain; same-origin asset and API requests work automatically).
 
-### Option B: Split Deployment (Frontend on Vercel + Backend on Render)
-1. **Deploy Backend on Render** using Option A above and copy your Render URL (e.g., `https://breathewise-ai.onrender.com`).
-2. **Deploy Frontend on Vercel:**
-   - Import `Nitesh0517/Breathe-AI` in Vercel.
-   - Set **Root Directory** to `client`.
-   - Framework Preset: **Vite** (`npm run build`, Output Directory: `dist`).
-   - Add Environment Variable: `VITE_API_BASE_URL` = `https://breathewise-ai.onrender.com` *(no trailing slash)*.
-   - `client/vercel.json` handles SPA routing rewrites automatically.
-3. **Update Render CORS:** In Render Environment Variables, set `CLIENT_ORIGIN` to your live Vercel URL (e.g., `https://breathe-ai.vercel.app`).
+### Option B: Full-Stack Deployment on Vercel (Zero-Config Root Import)
+Root [vercel.json](./vercel.json) + [api/[...route].mjs](./api/[...route].mjs) allow importing `Nitesh0517/Breathe-AI` directly into Vercel without changing Root Directory:
+1. Import `Nitesh0517/Breathe-AI` in Vercel (`https://vercel.com/new`).
+2. Leave **Root Directory** at `./` (root `vercel.json` builds both `client/dist` and `server/dist`, serves the React SPA, and routes `/api/*` to Express).
+3. Add Environment Variable `GEMINI_API_KEY` (and optional `GEMINI_MODEL=gemini-2.5-flash`).
+4. Click **Deploy** (or **Redeploy**).
+
+*(Alternatively, you can still deploy `client` alone on Vercel with `VITE_API_BASE_URL` pointing to a separate Render backend.)*
 
 ---
 
