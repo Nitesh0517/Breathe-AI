@@ -198,8 +198,9 @@ npm run lint          # TypeScript strict typecheck across server & client
 
 ---
 
-## 11. Deployment (Render)
+## 11. Deployment (Render & Vercel)
 
+### Option A: Single-Service Deployment on Render
 The repository includes `render.yaml` configured for a single Render Web Service:
 1. Push your repository to a public GitHub repository on a single `main` branch.
 2. In Render, create a **New Blueprint** or **Web Service** pointing to the repository.
@@ -207,6 +208,16 @@ The repository includes `render.yaml` configured for a single Render Web Service
 4. Start Command: `npm start`
 5. Health Check Path: `/api/health`
 6. Add `GEMINI_API_KEY` in Render Environment Variables (and set `CLIENT_ORIGIN` if serving from a custom domain; same-origin asset and API requests work automatically).
+
+### Option B: Split Deployment (Frontend on Vercel + Backend on Render)
+1. **Deploy Backend on Render** using Option A above and copy your Render URL (e.g., `https://breathewise-ai.onrender.com`).
+2. **Deploy Frontend on Vercel:**
+   - Import `Nitesh0517/Breathe-AI` in Vercel.
+   - Set **Root Directory** to `client`.
+   - Framework Preset: **Vite** (`npm run build`, Output Directory: `dist`).
+   - Add Environment Variable: `VITE_API_BASE_URL` = `https://breathewise-ai.onrender.com` *(no trailing slash)*.
+   - `client/vercel.json` handles SPA routing rewrites automatically.
+3. **Update Render CORS:** In Render Environment Variables, set `CLIENT_ORIGIN` to your live Vercel URL (e.g., `https://breathe-ai.vercel.app`).
 
 ---
 

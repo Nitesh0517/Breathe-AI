@@ -6,7 +6,7 @@ import type {
   UserProfile,
 } from '@/types';
 
-const API_BASE = '/api';
+const API_BASE = `${(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')}/api`;
 const AIR_QUALITY_CACHE_TTL_MS = 3 * 60 * 1000;
 const CITY_CACHE_TTL_MS = 10 * 60 * 1000;
 
