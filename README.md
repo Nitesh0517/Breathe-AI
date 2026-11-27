@@ -203,7 +203,7 @@ npm run lint          # TypeScript strict typecheck across server & client
 The repository includes `render.yaml` configured for a single Render Web Service:
 1. Push your repository to a public GitHub repository on a single `main` branch.
 2. In Render, create a **New Blueprint** or **Web Service** pointing to the repository.
-3. Build Command: `npm install && npm run build`
+3. Build Command: `npm install --include=dev && npm run build`
 4. Start Command: `npm start`
 5. Health Check Path: `/api/health`
 6. Add `GEMINI_API_KEY` in Render Environment Variables (and set `CLIENT_ORIGIN` if serving from a custom domain; same-origin asset and API requests work automatically).
