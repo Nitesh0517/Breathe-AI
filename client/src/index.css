@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 204 45% 98%; /* #F7FAFC */
+    --foreground: 209 61% 16%; /* #102A43 */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 209 61% 16%;
+    --primary: 175 77% 26%; /* #0F766E */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 209 61% 16%;
+    --muted: 210 36% 95%;
+    --muted-foreground: 215 16% 47%; /* #64748B */
+    --accent: 160 84% 39%; /* #10B981 */
+    --accent-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 175 77% 26%;
+    --radius: 0.875rem;
+  }
+
+  .dark {
+    --background: 213 38% 8%;
+    --foreground: 210 40% 96%;
+    --card: 214 32% 12%;
+    --card-foreground: 210 40% 96%;
+    --primary: 168 72% 40%;
+    --primary-foreground: 213 38% 8%;
+    --secondary: 215 28% 17%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 68%;
+    --accent: 160 84% 45%;
+    --accent-foreground: 213 38% 8%;
+    --border: 215 25% 22%;
+    --input: 215 25% 22%;
+    --ring: 168 72% 40%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+.skip-link {
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg;
+}
