@@ -91,7 +91,7 @@ export function PlannerPage() {
         </div>
 
         <Badge className="self-start border-emerald-300 bg-gradient-to-r from-emerald-50 to-sky-50 px-3 py-1 text-emerald-900 dark:border-emerald-800 dark:from-emerald-950/60 dark:to-sky-950/60 dark:text-emerald-200 sm:self-auto">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
           <span>
             {completedCount} of {plan.length} completed today
           </span>
@@ -102,14 +102,21 @@ export function PlannerPage() {
       <div className="rounded-2xl border bg-card p-4 shadow-card">
         <div className="mb-2 flex items-center justify-between text-xs font-semibold">
           <span className="text-muted-foreground">Daily Clean-Air Routine Progress</span>
-          <span className="text-emerald-700 dark:text-emerald-400">{progressPct}%</span>
+          <span className="text-emerald-800 dark:text-emerald-400">{progressPct}%</span>
         </div>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-2.5 w-full overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Daily Clean-Air Routine Progress"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progressPct}%` }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-purple-500"
+            className="h-full rounded-full bg-gradient-to-r from-emerald-600 via-sky-600 to-purple-600"
           />
         </div>
       </div>
@@ -213,7 +220,7 @@ export function PlannerPage() {
                         aria-pressed={isDone}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-150 ${
                           isDone
-                            ? 'border-transparent bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm'
+                            ? 'border-transparent bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-sm'
                             : 'bg-card text-foreground hover:border-emerald-400 hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40'
                         }`}
                       >

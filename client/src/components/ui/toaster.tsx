@@ -35,12 +35,13 @@ export function Toaster() {
               role="status"
             >
               <Icon
+                aria-hidden="true"
                 className={cn(
                   'mt-0.5 h-4 w-4 shrink-0',
                   toast.variant === 'success'
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-emerald-700 dark:text-emerald-400'
                     : toast.variant === 'error'
-                      ? 'text-red-500'
+                      ? 'text-red-600 dark:text-red-400'
                       : 'text-primary',
                 )}
               />

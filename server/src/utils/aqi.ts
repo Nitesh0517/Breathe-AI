@@ -59,7 +59,7 @@ export const US_AQI_CATEGORIES: AqiCategoryMeta[] = [
 ];
 
 export function classifyUsAqi(usAqi: number | null | undefined): AqiCategoryMeta {
-  if (typeof usAqi !== 'number' || Number.isNaN(usAqi) || usAqi < 0) {
+  if (typeof usAqi !== 'number' || !Number.isFinite(usAqi) || usAqi < 0) {
     return {
       key: 'unavailable',
       label: 'Unavailable',
@@ -145,7 +145,7 @@ export function identifyDominantPollutant(current: Partial<AirQualityCurrent>): 
   let highestRatio = -1;
 
   for (const item of candidates) {
-    if (typeof item.value === 'number' && !Number.isNaN(item.value)) {
+    if (typeof item.value === 'number' && Number.isFinite(item.value) && item.value >= 0) {
       const ratio = item.value / item.reference;
       if (ratio > highestRatio) {
         highestRatio = ratio;
@@ -177,14 +177,14 @@ export function computeHourlyTrend(
 ): 'improving' | 'worsening' | 'stable' | 'unknown' {
   const validFuture = hourly
     .map((point) => point.usAqi)
-    .filter((val): val is number => typeof val === 'number' && !Number.isNaN(val));
+    .filter((val): val is number => typeof val === 'number' && Number.isFinite(val));
 
   if (validFuture.length < 4) {
     return 'unknown';
   }
 
   const baseline =
-    typeof currentAqi === 'number' && !Number.isNaN(currentAqi) ? currentAqi : validFuture[0];
+    typeof currentAqi === 'number' && Number.isFinite(currentAqi) ? currentAqi : validFuture[0];
   const nextSlice = validFuture.slice(1, 7);
   const avgNext = nextSlice.reduce((sum, v) => sum + v, 0) / nextSlice.length;
   const delta = avgNext - baseline;

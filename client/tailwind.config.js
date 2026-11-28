@@ -39,11 +39,11 @@ export default {
           coral: '#F97316',
         },
         warning: {
-          DEFAULT: '#F59E0B',
+          DEFAULT: '#B45309',
           foreground: '#FFFFFF',
         },
         danger: {
-          DEFAULT: '#EF4444',
+          DEFAULT: '#DC2626',
           foreground: '#FFFFFF',
         },
       },

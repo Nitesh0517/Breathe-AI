@@ -8,17 +8,17 @@
     --foreground: 209 61% 16%; /* #102A43 */
     --card: 0 0% 100%; /* #FFFFFF */
     --card-foreground: 209 61% 16%;
-    --primary: 161 94% 30%; /* #059669 Emerald */
+    --primary: 161 94% 27%; /* High-contrast Emerald */
     --primary-foreground: 0 0% 100%;
     --secondary: 201 94% 94%;
     --secondary-foreground: 164 86% 16%; /* #064E3B Deep Forest */
     --muted: 204 56% 94%;
-    --muted-foreground: 215 19% 43%;
-    --accent: 199 89% 48%; /* #0EA5E9 Sky Blue */
+    --muted-foreground: 215 22% 38%; /* WCAG AA >= 6:1 on white/sky */
+    --accent: 199 89% 38%;
     --accent-foreground: 0 0% 100%;
-    --border: 204 42% 88%;
-    --input: 204 42% 88%;
-    --ring: 161 94% 30%;
+    --border: 204 42% 86%;
+    --input: 204 42% 86%;
+    --ring: 161 94% 27%;
     --radius: 1rem;
   }
 
@@ -32,11 +32,11 @@
     --secondary: 215 30% 16%;
     --secondary-foreground: 204 45% 96%;
     --muted: 215 28% 16%;
-    --muted-foreground: 215 20% 68%;
+    --muted-foreground: 215 20% 72%;
     --accent: 199 89% 54%;
     --accent-foreground: 216 42% 7%;
-    --border: 215 26% 20%;
-    --input: 215 26% 20%;
+    --border: 215 26% 22%;
+    --input: 215 26% 22%;
     --ring: 160 84% 39%;
   }
 
@@ -73,16 +73,11 @@
   @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg;
 }
 
-@keyframes eco-gradient-shift {
-  0%, 100% {
-    background-position: 0% 50%;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.animate-eco-gradient {
-  background-size: 200% 200%;
-  animation: eco-gradient-shift 10s ease infinite;
 }

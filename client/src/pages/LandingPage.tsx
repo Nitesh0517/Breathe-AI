@@ -115,8 +115,7 @@ export function LandingPage() {
   const { theme, toggleTheme, selectedLocation, airQuality, decision } = useApp();
   const [cityModalOpen, setCityModalOpen] = useState(false);
 
-  const usAqi = airQuality?.current.usAqi ?? 162;
-  const aqiMeta = getUsAqiVisualMeta(usAqi);
+  const aqiMeta = getUsAqiVisualMeta(airQuality?.current.usAqi);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
@@ -131,7 +130,7 @@ export function LandingPage() {
             <Logo />
           </Link>
 
-          <nav className="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-muted-foreground md:flex">
+          <nav aria-label="Landing navigation" className="hidden items-center gap-5 whitespace-nowrap text-sm font-medium text-muted-foreground md:flex">
             <a href="#features" className="transition hover:text-emerald-700 dark:hover:text-emerald-300">
               Features
             </a>
@@ -154,9 +153,9 @@ export function LandingPage() {
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-amber-400" />
+                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4 text-purple-600" />
+                <Moon className="h-4 w-4 text-purple-700" aria-hidden="true" />
               )}
             </Button>
             <Button
@@ -169,7 +168,7 @@ export function LandingPage() {
             </Button>
             <Button
               size="sm"
-              className="bg-gradient-to-r from-emerald-600 to-sky-500 text-white shadow-sm hover:opacity-95"
+              className="bg-gradient-to-r from-emerald-700 to-sky-700 text-white shadow-sm hover:opacity-95"
               onClick={() => navigate('/dashboard')}
             >
               <span className="sm:hidden">Dashboard</span>
@@ -219,7 +218,7 @@ export function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button
                   size="lg"
-                  className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-500 text-white shadow-md hover:opacity-95"
+                  className="bg-gradient-to-r from-emerald-700 via-teal-700 to-sky-700 text-white shadow-md hover:opacity-95"
                   onClick={() => navigate('/onboarding')}
                 >
                   Start Breathing Smarter
@@ -323,7 +322,11 @@ export function LandingPage() {
                         PM2.5: {airQuality?.current.pm25 ?? '—'} µg/m³
                       </span>
                     </div>
-                    <div className="flex h-20 items-end gap-1.5 rounded-xl border bg-card/85 p-3">
+                    <div
+                      className="flex h-20 items-end gap-1.5 rounded-xl border bg-card/85 p-3"
+                      role="img"
+                      aria-label="12-hour US AQI trend preview"
+                    >
                       {(airQuality?.hourly.slice(0, 12) ?? []).map((pt, idx) => {
                         const val = pt.usAqi ?? 60;
                         const heightPct = Math.min(100, Math.max(20, (val / 220) * 100));
@@ -331,6 +334,7 @@ export function LandingPage() {
                         return (
                           <motion.div
                             key={pt.time + idx}
+                            aria-hidden="true"
                             initial={{ height: 0 }}
                             animate={{ height: `${heightPct}%` }}
                             transition={{ duration: 0.4, delay: idx * 0.03 }}
@@ -359,7 +363,7 @@ export function LandingPage() {
         </section>
 
         {/* Features Section */}
-        <section id="features" className="py-14 sm:py-18">
+        <section id="features" className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
               <Badge className="border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
@@ -398,7 +402,7 @@ export function LandingPage() {
         </section>
 
         {/* How It Works */}
-        <section id="how-it-works" className="border-y bg-card/70 py-14 sm:py-18">
+        <section id="how-it-works" className="border-y bg-card/70 py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-2xl">
               <Badge className="border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
@@ -431,7 +435,7 @@ export function LandingPage() {
         </section>
 
         {/* Why BreatheWise */}
-        <section id="why-breathewise" className="py-14 sm:py-18">
+        <section id="why-breathewise" className="py-14 sm:py-20">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-2">
             <Card className="border-orange-200/80 bg-gradient-to-br from-orange-50/50 to-white dark:border-orange-900/50 dark:from-orange-950/20 dark:to-card">
               <CardContent className="p-6 sm:p-8">
@@ -485,7 +489,7 @@ export function LandingPage() {
             <div className="flex flex-wrap gap-3">
               <Button
                 size="lg"
-                className="bg-gradient-to-r from-emerald-600 to-sky-500 text-white shadow-md hover:opacity-95"
+                className="bg-gradient-to-r from-emerald-700 to-sky-700 text-white shadow-md hover:opacity-95"
                 onClick={() => navigate('/onboarding')}
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />

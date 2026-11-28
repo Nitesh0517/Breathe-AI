@@ -131,7 +131,10 @@ export function IndoorGuidePage() {
                 <ul className="space-y-2.5 text-sm text-foreground/85">
                   {topic.points.map((pt, idx) => (
                     <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -155,7 +158,7 @@ export function IndoorGuidePage() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="rounded-xl border border-red-200/80 bg-red-50/50 p-4 dark:border-red-900/60 dark:bg-red-950/25">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-danger">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-300">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Common Myth</span>
             </p>

@@ -24,6 +24,7 @@ import { useApp } from '@/context/AppContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { calculateMobilityComparison } from '@/constants/mobility';
 import { formatTimestamp } from '@/lib/utils';
 
 export function ImpactTrackerPage() {
@@ -37,6 +38,8 @@ export function ImpactTrackerPage() {
   } = useApp();
 
   const [tripKm, setTripKm] = useState('6');
+  const parsedKm = Number(tripKm);
+  const validKm = Number.isFinite(parsedKm) && parsedKm >= 0.5 && parsedKm <= 300;
 
   const stats = useMemo(() => {
     const habitsCompleted = impactLogs.filter((l) => l.type === 'habit').length;
@@ -79,8 +82,7 @@ export function ImpactTrackerPage() {
   }, [impactLogs]);
 
   const quickLogTransit = (mode: 'public_transport' | 'carpool') => {
-    const km = Number(tripKm);
-    if (!Number.isFinite(km) || km <= 0 || km > 300) {
+    if (!validKm) {
       pushToast({
         title: 'Enter a valid distance (0.5–300 km)',
         variant: 'warning',
@@ -88,20 +90,20 @@ export function ImpactTrackerPage() {
       return;
     }
 
-    const factor = mode === 'public_transport' ? 0.055 : 0.085;
-    const avoided = Number(((0.17 - factor) * km).toFixed(2));
+    const travelMethod = mode === 'carpool' ? 'carpooling' : 'public_transport';
+    const { avoidedKg } = calculateMobilityComparison(parsedKm, travelMethod, 'private_vehicle');
     addImpactLog({
       type: mode,
       label:
         mode === 'public_transport'
-          ? `Public transport trip (${km} km)`
-          : `Shared carpool trip (${km} km)`,
-      distanceKm: km,
-      estimatedCo2AvoidedKg: avoided,
+          ? `Public transport trip (${parsedKm} km)`
+          : `Shared carpool trip (${parsedKm} km)`,
+      distanceKm: parsedKm,
+      estimatedCo2AvoidedKg: avoidedKg,
     });
     pushToast({
       title: 'Logged to Environmental Impact Tracker',
-      description: `Illustrative estimate: ~${avoided} kg CO₂e avoided vs solo car.`,
+      description: `Illustrative estimate: ~${avoidedKg} kg CO₂e avoided vs solo car.`,
       variant: 'success',
     });
   };
@@ -124,7 +126,7 @@ export function ImpactTrackerPage() {
 
         {impactLogs.length > 0 && (
           <Button variant="outline" size="sm" onClick={clearImpactLogs}>
-            <Trash2 className="h-4 w-4 text-rose-500" aria-hidden="true" />
+            <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
             Reset Log
           </Button>
         )}
@@ -135,7 +137,7 @@ export function ImpactTrackerPage() {
         role="note"
         className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50/80 via-emerald-50/50 to-white p-4 text-xs leading-relaxed text-foreground dark:border-sky-900/60 dark:from-sky-950/35 dark:via-emerald-950/25 dark:to-card"
       >
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400" aria-hidden="true" />
         <p>
           <strong>Methodology &amp; Disclaimer:</strong> User-logged actions represent
           self-reported choices and illustrative estimates—not verified real-world emissions
@@ -151,7 +153,7 @@ export function ImpactTrackerPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs font-medium text-emerald-800 dark:text-emerald-300">
               <span>Habits Completed</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-2xl font-extrabold">{stats.habitsCompleted}</p>
           </CardContent>
@@ -161,7 +163,7 @@ export function ImpactTrackerPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs font-medium text-sky-800 dark:text-sky-300">
               <span>Public Transport</span>
-              <Bus className="h-4 w-4 text-sky-600" />
+              <Bus className="h-4 w-4 text-sky-700 dark:text-sky-400" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-2xl font-extrabold">
               {stats.publicTransportChoices}
@@ -173,7 +175,7 @@ export function ImpactTrackerPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs font-medium text-purple-800 dark:text-purple-300">
               <span>Carpool Choices</span>
-              <Users className="h-4 w-4 text-purple-600" />
+              <Users className="h-4 w-4 text-purple-700 dark:text-purple-400" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-2xl font-extrabold">{stats.carpoolChoices}</p>
           </CardContent>
@@ -183,7 +185,7 @@ export function ImpactTrackerPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs font-medium text-amber-800 dark:text-amber-300">
               <span>Est. CO₂e Avoided</span>
-              <Leaf className="h-4 w-4 text-amber-600" />
+              <Leaf className="h-4 w-4 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             </div>
             <p className="mt-2 font-display text-2xl font-extrabold">
               {stats.totalAvoidedKg > 0 ? `~${stats.totalAvoidedKg} kg` : '0 kg'}
@@ -195,17 +197,24 @@ export function ImpactTrackerPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300">
               <span className="font-bold">Awareness Score</span>
-              <Award className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+              <Award className="h-4 w-4 text-purple-700 dark:text-purple-400" aria-hidden="true" />
             </div>
-            <p className="mt-2 font-display text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
+            <p className="mt-2 font-display text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">
               {stats.awarenessScore}/100
             </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background/80">
+            <div
+              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-background/80"
+              role="progressbar"
+              aria-label="Clean-air awareness score"
+              aria-valuenow={stats.awarenessScore}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${stats.awarenessScore}%` }}
                 transition={{ duration: 0.45 }}
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-purple-500"
+                className="h-full rounded-full bg-gradient-to-r from-emerald-600 via-sky-600 to-purple-600"
               />
             </div>
           </CardContent>
@@ -234,14 +243,25 @@ export function ImpactTrackerPage() {
                 step={0.5}
                 value={tripKm}
                 onChange={(e) => setTripKm(e.target.value)}
+                aria-invalid={!validKm}
+                aria-describedby={!validKm ? 'impact-km-error' : undefined}
                 className="mt-1.5 w-full rounded-xl border bg-background px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
+              {!validKm && (
+                <p
+                  id="impact-km-error"
+                  role="alert"
+                  className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                >
+                  Enter a valid distance between 0.5 and 300 km.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-col gap-2">
               <Button
                 onClick={() => quickLogTransit('public_transport')}
-                className="bg-gradient-to-r from-emerald-600 to-sky-500 text-white hover:opacity-95"
+                className="bg-gradient-to-r from-emerald-700 to-sky-700 text-white hover:opacity-95"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Log Public Transport Trip
@@ -251,7 +271,7 @@ export function ImpactTrackerPage() {
                 className="border-purple-200 hover:bg-purple-50 dark:border-purple-800 dark:hover:bg-purple-950/40"
                 onClick={() => quickLogTransit('carpool')}
               >
-                <Plus className="h-4 w-4 text-purple-600" aria-hidden="true" />
+                <Plus className="h-4 w-4 text-purple-700 dark:text-purple-400" aria-hidden="true" />
                 Log Carpooling Trip
               </Button>
               <Button
@@ -266,7 +286,7 @@ export function ImpactTrackerPage() {
                   pushToast({ title: 'Clean-air habit logged', variant: 'success' });
                 }}
               >
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 Log Daily Clean-Air Habit
               </Button>
             </div>
@@ -276,7 +296,7 @@ export function ImpactTrackerPage() {
         <Card className="border-sky-200/80 lg:col-span-7 dark:border-sky-900/50">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base font-bold">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/80 dark:text-sky-300">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300">
                 <Activity className="h-4 w-4" aria-hidden="true" />
               </span>
               <span>Weekly Progress (Actions Logged by Day)</span>
@@ -299,7 +319,7 @@ export function ImpactTrackerPage() {
                   <defs>
                     <linearGradient id="impactBarFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#059669" />
-                      <stop offset="100%" stopColor="#0EA5E9" />
+                      <stop offset="100%" stopColor="#0284C7" />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" strokeOpacity={0.22} />

@@ -184,7 +184,7 @@ export function OnboardingPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold">{item.label}</span>
-                    {selected && <Check className="h-4 w-4 text-primary" />}
+                    {selected && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{item.note}</p>
                 </button>
@@ -214,7 +214,7 @@ export function OnboardingPage() {
                   }`}
                 >
                   <span>{item.label}</span>
-                  {selected && <Check className="h-4 w-4 text-emerald-600" />}
+                  {selected && <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -239,11 +239,11 @@ export function OnboardingPage() {
                   aria-label={`Activity: ${item.label}`}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     selected
-                      ? 'border-transparent bg-gradient-to-r from-emerald-600 to-sky-500 text-white shadow-xs'
+                      ? 'border-transparent bg-gradient-to-r from-emerald-700 to-sky-700 text-white shadow-xs'
                       : 'bg-background text-foreground hover:bg-muted'
                   }`}
                 >
-                  {selected && <Check className="h-3.5 w-3.5" />}
+                  {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                   <span>{item.label}</span>
                 </button>
               );
@@ -268,11 +268,11 @@ export function OnboardingPage() {
                   aria-pressed={selected}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     selected
-                      ? 'border-transparent bg-gradient-to-r from-purple-600 to-sky-500 text-white shadow-xs'
+                      ? 'border-transparent bg-gradient-to-r from-purple-700 to-sky-700 text-white shadow-xs'
                       : 'bg-background text-foreground hover:bg-muted'
                   }`}
                 >
-                  {selected && <Check className="h-3.5 w-3.5" />}
+                  {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                   <span>{item.label}</span>
                 </button>
               );
@@ -302,7 +302,7 @@ export function OnboardingPage() {
                   }`}
                 >
                   <span>{item.label}</span>
-                  {selected && <Check className="h-4 w-4 text-sky-600" />}
+                  {selected && <Check className="h-4 w-4 text-sky-700 dark:text-sky-400" aria-hidden="true" />}
                 </button>
               );
             })}
@@ -316,7 +316,7 @@ export function OnboardingPage() {
           <Button
             type="submit"
             size="lg"
-            className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-500 text-white shadow-md hover:opacity-95"
+            className="bg-gradient-to-r from-emerald-700 via-teal-700 to-sky-700 text-white shadow-md hover:opacity-95"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             Save Preferences &amp; Open Dashboard

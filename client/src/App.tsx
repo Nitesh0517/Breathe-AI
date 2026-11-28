@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AppProvider } from '@/context/AppContext';
 import { ErrorBoundary } from '@/components/ui/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -38,7 +39,7 @@ const ImpactTrackerPage = lazy(() =>
 
 function RouteFallback() {
   return (
-    <div className="space-y-4 p-6">
+    <div className="space-y-4 p-6" role="status" aria-label="Loading page">
       <Skeleton className="h-10 w-64" />
       <Skeleton className="h-64 w-full" />
     </div>
@@ -47,29 +48,31 @@ function RouteFallback() {
 
 export function App() {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <ErrorBoundary>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route element={<DashboardLayout />}>
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/onboarding" element={<OnboardingPage />} />
-                <Route path="/assistant" element={<AssistantPage />} />
-                <Route path="/planner" element={<PlannerPage />} />
-                <Route path="/indoor-guide" element={<IndoorGuidePage />} />
-                <Route path="/mobility" element={<MobilityPage />} />
-                <Route path="/family" element={<FamilyProtectionPage />} />
-                <Route path="/impact" element={<ImpactTrackerPage />} />
-              </Route>
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </ErrorBoundary>
-        <Toaster />
-      </BrowserRouter>
-    </AppProvider>
+    <MotionConfig reducedMotion="user">
+      <AppProvider>
+        <BrowserRouter>
+          <ErrorBoundary>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route element={<DashboardLayout />}>
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/onboarding" element={<OnboardingPage />} />
+                  <Route path="/assistant" element={<AssistantPage />} />
+                  <Route path="/planner" element={<PlannerPage />} />
+                  <Route path="/indoor-guide" element={<IndoorGuidePage />} />
+                  <Route path="/mobility" element={<MobilityPage />} />
+                  <Route path="/family" element={<FamilyProtectionPage />} />
+                  <Route path="/impact" element={<ImpactTrackerPage />} />
+                </Route>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </ErrorBoundary>
+          <Toaster />
+        </BrowserRouter>
+      </AppProvider>
+    </MotionConfig>
   );
 }
 

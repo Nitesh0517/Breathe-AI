@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type {
   AirQualityPayload,
   DecisionEngineOutput,
@@ -13,6 +13,8 @@ import {
   fetchDecisionPlanApi,
   fetchDemoAirQualityApi,
 } from '@/services/api';
+import { readStorage, writeStorage } from '@/lib/storage';
+import { isSameLocation } from '@/lib/location';
 
 const STORAGE_KEYS = {
   profile: 'breathewise_profile_v1',
@@ -41,24 +43,6 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   preferredTravel: 'public_transport',
   onboardingCompleted: false,
 };
-
-function readStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeStorage<T>(key: string, value: T): void {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage quota errors gracefully
-  }
-}
 
 interface AppContextValue {
   theme: 'light' | 'dark';
@@ -112,6 +96,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [aqError, setAqError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
+  const aqRequestIdRef = useRef(0);
+  const toastTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -122,7 +109,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     writeStorage(STORAGE_KEYS.theme, theme);
   }, [theme]);
 
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        clearTimeout(timer);
+      }
+      timers.clear();
+    };
+  }, []);
+
   const dismissToast = useCallback((id: string) => {
+    const existingTimer = toastTimersRef.current.get(id);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+      toastTimersRef.current.delete(id);
+    }
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
@@ -130,9 +132,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (toast: Omit<ToastItem, 'id'>) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => [...prev.slice(-3), { ...toast, id }]);
-      setTimeout(() => {
+      const timer = setTimeout(() => {
+        toastTimersRef.current.delete(id);
         dismissToast(id);
       }, 4200);
+      toastTimersRef.current.set(id, timer);
     },
     [dismissToast],
   );
@@ -170,19 +174,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const toggleFavorite = useCallback(
     (loc: SavedLocation) => {
       setFavorites((prev) => {
-        const exists = prev.some(
-          (f) =>
-            Math.abs(f.latitude - loc.latitude) < 0.01 &&
-            Math.abs(f.longitude - loc.longitude) < 0.01,
-        );
+        const exists = prev.some((f) => isSameLocation(f, loc));
         const next = exists
-          ? prev.filter(
-              (f) =>
-                !(
-                  Math.abs(f.latitude - loc.latitude) < 0.01 &&
-                  Math.abs(f.longitude - loc.longitude) < 0.01
-                ),
-            )
+          ? prev.filter((f) => !isSameLocation(f, loc))
           : [loc, ...prev].slice(0, 6);
         writeStorage(STORAGE_KEYS.favorites, next);
         pushToast({
@@ -197,6 +191,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshAirQuality = useCallback(
     async (useDemo = false, forceRefresh = false) => {
+      const requestId = ++aqRequestIdRef.current;
       setLoadingAq(true);
       setAqError(null);
       try {
@@ -208,15 +203,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               name: selectedLocation.displayName,
               forceRefresh,
             });
-        setAirQuality(aq);
+        if (requestId === aqRequestIdRef.current) {
+          setAirQuality(aq);
+        }
       } catch (err) {
-        const msg =
-          err instanceof ApiClientError
-            ? err.message
-            : 'Unable to fetch air quality data.';
-        setAqError(msg);
+        if (requestId === aqRequestIdRef.current) {
+          const msg =
+            err instanceof ApiClientError
+              ? err.message
+              : 'Unable to fetch air quality data.';
+          setAqError(msg);
+        }
       } finally {
-        setLoadingAq(false);
+        if (requestId === aqRequestIdRef.current) {
+          setLoadingAq(false);
+        }
       }
     },
     [selectedLocation],
@@ -263,27 +264,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const togglePlanCompleted = useCallback(
     (id: string, title: string) => {
-      const exists = completedPlanIds.includes(id);
-      const next = exists
-        ? completedPlanIds.filter((item) => item !== id)
-        : [...completedPlanIds, id];
-      setCompletedPlanIds(next);
-      writeStorage(STORAGE_KEYS.completedTasks, next);
+      setCompletedPlanIds((prev) => {
+        const exists = prev.includes(id);
+        const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
+        writeStorage(STORAGE_KEYS.completedTasks, next);
 
-      if (!exists) {
-        addImpactLog({
-          type: 'habit',
-          label: `Completed daily routine: ${title}`,
-          estimatedCo2AvoidedKg: null,
-        });
-        pushToast({
-          title: 'Routine marked complete',
-          description: title,
-          variant: 'success',
-        });
-      }
+        if (!exists) {
+          addImpactLog({
+            type: 'habit',
+            label: `Completed daily routine: ${title}`,
+            estimatedCo2AvoidedKg: null,
+          });
+          pushToast({
+            title: 'Routine marked complete',
+            description: title,
+            variant: 'success',
+          });
+        }
+        return next;
+      });
     },
-    [completedPlanIds, addImpactLog, pushToast],
+    [addImpactLog, pushToast],
   );
 
   return (

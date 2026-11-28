@@ -1,9 +1,12 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import type { ZodType, ZodTypeDef } from 'zod';
+import { isGeminiConfigured } from '../config/env.js';
 import {
   airQualityQuerySchema,
   assistantRequestSchema,
   citySearchQuerySchema,
   decisionRequestSchema,
+  demoAirQualityQuerySchema,
 } from '../middleware/validate.js';
 import { aiRateLimiter } from '../middleware/security.js';
 import {
@@ -18,117 +21,154 @@ import type { AssistantRequestPayload } from '../types/index.js';
 
 export const apiRouter = Router();
 
+// Prevent proxies/browsers from caching sensitive or real-time API JSON responses
+apiRouter.use((_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
+function parseInput<TOutput, TInput>(
+  schema: ZodType<TOutput, ZodTypeDef, TInput>,
+  payload: unknown,
+  res: Response,
+  fallbackMessage: string,
+): TOutput | null {
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message || fallbackMessage,
+    });
+    return null;
+  }
+  return parsed.data;
+}
+
+function asyncHandler(
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<void>,
+) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    void fn(req, res, next).catch(next);
+  };
+}
+
 apiRouter.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
     service: 'breathewise-ai-api',
     timestamp: new Date().toISOString(),
-    aiConfigured: Boolean(
-      process.env.GEMINI_API_KEY &&
-        process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here' &&
-        process.env.GEMINI_API_KEY.length >= 15,
-    ),
+    aiConfigured: isGeminiConfigured(),
   });
 });
 
-apiRouter.get('/cities', async (req, res, next) => {
-  try {
-    const parsed = citySearchQuerySchema.safeParse(req.query);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: parsed.error.issues[0]?.message || 'Invalid city search query.',
+apiRouter.get(
+  '/cities',
+  asyncHandler(async (req, res) => {
+    const query = parseInput(
+      citySearchQuerySchema,
+      req.query,
+      res,
+      'Invalid city search query.',
+    );
+    if (!query) return;
+
+    try {
+      const cities = await searchCities(query.q);
+      res.json({
+        query: query.q,
+        results: cities,
+        source: 'Open-Meteo Geocoding API',
       });
+    } catch (err) {
+      if (err instanceof ExternalApiError) {
+        res.status(err.statusCode).json({
+          error: err.message,
+          provider: err.provider,
+        });
+        return;
+      }
+      throw err;
+    }
+  }),
+);
+
+apiRouter.get(
+  '/air-quality',
+  asyncHandler(async (req, res) => {
+    const query = parseInput(
+      airQualityQuerySchema,
+      req.query,
+      res,
+      'Invalid coordinates provided.',
+    );
+    if (!query) return;
+
+    if (query.demo === 'true') {
+      res.json(getDemonstrationAirQuality(query.name || 'Kolkata, West Bengal, India'));
       return;
     }
 
-    const cities = await searchCities(parsed.data.q);
-    res.json({
-      query: parsed.data.q,
-      results: cities,
-      source: 'Open-Meteo Geocoding API',
-    });
-  } catch (err) {
-    if (err instanceof ExternalApiError) {
-      res.status(err.statusCode).json({
-        error: err.message,
-        provider: err.provider,
+    try {
+      const payload = await fetchAirQuality({
+        latitude: query.lat,
+        longitude: query.lon,
+        locationName: query.name,
       });
-      return;
+      res.json(payload);
+    } catch (err) {
+      if (err instanceof ExternalApiError) {
+        res.status(err.statusCode).json({
+          error: err.message,
+          provider: err.provider,
+          canUseDemo: true,
+        });
+        return;
+      }
+      throw err;
     }
-    next(err);
-  }
-});
-
-apiRouter.get('/air-quality', async (req, res, next) => {
-  try {
-    const parsed = airQualityQuerySchema.safeParse(req.query);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: parsed.error.issues[0]?.message || 'Invalid coordinates provided.',
-      });
-      return;
-    }
-
-    if (parsed.data.demo === 'true') {
-      res.json(getDemonstrationAirQuality(parsed.data.name || 'Kolkata, West Bengal, India'));
-      return;
-    }
-
-    const payload = await fetchAirQuality({
-      latitude: parsed.data.lat,
-      longitude: parsed.data.lon,
-      locationName: parsed.data.name,
-    });
-    res.json(payload);
-  } catch (err) {
-    if (err instanceof ExternalApiError) {
-      res.status(err.statusCode).json({
-        error: err.message,
-        provider: err.provider,
-        canUseDemo: true,
-      });
-      return;
-    }
-    next(err);
-  }
-});
+  }),
+);
 
 apiRouter.get('/air-quality/demo', (req, res) => {
-  const name = typeof req.query.name === 'string' ? req.query.name.slice(0, 120) : undefined;
-  res.json(getDemonstrationAirQuality(name));
+  const query = parseInput(
+    demoAirQualityQuerySchema,
+    req.query,
+    res,
+    'Invalid demonstration location query.',
+  );
+  if (!query) return;
+
+  res.json(getDemonstrationAirQuality(query.name));
 });
 
 apiRouter.post('/decisions', (req, res) => {
-  const parsed = decisionRequestSchema.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({
-      error: parsed.error.issues[0]?.message || 'Invalid decision request payload.',
-    });
-    return;
-  }
+  const body = parseInput(
+    decisionRequestSchema,
+    req.body,
+    res,
+    'Invalid decision request payload.',
+  );
+  if (!body) return;
 
   const result = runDecisionEngine(
-    parsed.data.airQuality as Parameters<typeof runDecisionEngine>[0],
-    parsed.data.userProfile,
+    body.airQuality as Parameters<typeof runDecisionEngine>[0],
+    body.userProfile,
   );
   res.json(result);
 });
 
-apiRouter.post('/assistant', aiRateLimiter, async (req, res, next) => {
-  try {
-    const parsed = assistantRequestSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: parsed.error.issues[0]?.message || 'Invalid assistant request payload.',
-      });
-      return;
-    }
-
-    const advice = await generateAssistantAdvice(
-      parsed.data as AssistantRequestPayload,
+apiRouter.post(
+  '/assistant',
+  aiRateLimiter,
+  asyncHandler(async (req, res) => {
+    const body = parseInput(
+      assistantRequestSchema,
+      req.body,
+      res,
+      'Invalid assistant request payload.',
     );
+    if (!body) return;
+
+    const advice = await generateAssistantAdvice(body as AssistantRequestPayload);
     res.json(advice);
-  } catch (err) {
-    next(err);
-  }
-});
+  }),
+);
